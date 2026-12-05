@@ -15,6 +15,7 @@ import argparse
 import json
 import logging
 import random
+import time
 from pathlib import Path
 from typing import Any
 
@@ -62,8 +63,17 @@ def main() -> None:
                     prompt = row["prompt"]
                     if turn > 0:
                         prompt = prompt + FIX_SUFFIX + json.dumps(turns[-1]["details"])
-                    res = chat(provider, model, [{"role": "user", "content": prompt}],
-                               max_tokens=args.max_tokens, temperature=0.8)
+                    res = None
+                    for attempt in range(4):
+                        try:
+                            res = chat(provider, model, [{"role": "user", "content": prompt}],
+                                       max_tokens=args.max_tokens, temperature=0.8)
+                            break
+                        except Exception as e:
+                            logging.warning("teacher call failed (attempt %d, %s/%s): %s", attempt + 1, provider, model, e)
+                            time.sleep(min(30.0, 5.0 * (attempt + 1)))
+                    if res is None:
+                        break
                     source = extract_kernel_source(res.text)
                     vr = verifier({"source": source}, {"sandbox": sandbox, "case_dir": str(case_dir)})
                     turns.append({"turn": turn, "provider": provider, "model": model,
