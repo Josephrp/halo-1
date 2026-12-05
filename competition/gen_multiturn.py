@@ -54,8 +54,6 @@ def main() -> None:
     with (args.out / "multiturn.jsonl").open("w", encoding="utf-8") as handle:
         for row in rows:
             case_dir = args.data / row["case"]
-            task_file = case_dir / "task.json"
-            task = json.loads(task_file.read_text(encoding="utf-8")) if task_file.exists() else {}
             for _ in range(args.samples):
                 provider = args.provider if rng.random() < 0.7 else args.diversity_provider
                 model = args.model if provider == args.provider else args.diversity_model
@@ -67,7 +65,7 @@ def main() -> None:
                     res = chat(provider, model, [{"role": "user", "content": prompt}],
                                max_tokens=args.max_tokens, temperature=0.8)
                     source = extract_kernel_source(res.text)
-                    vr = verifier({"source": source}, {"sandbox": sandbox, "task": task})
+                    vr = verifier({"source": source}, {"sandbox": sandbox, "case_dir": str(case_dir)})
                     turns.append({"turn": turn, "provider": provider, "model": model,
                                   "source": source, "passed": vr.passed, "score": vr.score, "details": vr.details})
                     n_verified_turns += int(vr.passed)

@@ -11,7 +11,10 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+import yaml
 
 from halo.environments.tasks.coding.kernels import run_kernel_verifier
 
@@ -80,5 +83,13 @@ def kernel_compile_run(payload: dict[str, Any], context: dict[str, Any]) -> Veri
     source = payload.get("source", "")
     if "def custom_kernel" not in source:
         return VerifierResult(False, 0.0, {"reason": "no custom_kernel defined"})
-    verdict, reward = run_kernel_verifier(context["sandbox"], submission=source, **context["task"])
+    case_dir = Path(context["case_dir"])
+    task_yml = yaml.safe_load((case_dir / "task.yml").read_text(encoding="utf-8"))
+    verdict, reward = run_kernel_verifier(
+        context["sandbox"], submission=source,
+        task_py=(case_dir / "task.py").read_text(encoding="utf-8"),
+        task_yml=yaml.safe_dump(task_yml),
+        reference_src=(case_dir / "reference.py").read_text(encoding="utf-8"),
+        timeout=120.0,
+    )
     return VerifierResult(bool(verdict.get("all_pass")), float(reward), verdict)
