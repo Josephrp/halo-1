@@ -42,8 +42,8 @@ def generate(upload_repo: str = OUT_REPO):
     subprocess.run(
         ["/usr/bin/python3", "-m", "competition.gen_multiturn", "--data", "/workspace/competition/data/kernels-mt",
          "--out", "/workspace/competition/data/mt", "--provider", "nebius",
-         "--model", "Qwen/Qwen3-235B-A22B-Instruct-2507", "--diversity-provider", "openrouter",
-         "--diversity-model", "qwen/qwen3-coder:free", "--turns", "3", "--samples", "4",
+         "--model", "Qwen/Qwen3-30B-A3B-Instruct-2507", "--diversity-provider", "openrouter",
+         "--diversity-model", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "--turns", "3", "--samples", "4",
          "--limit", "120", "--seed", str(SEED)],
         cwd="/workspace", check=True,
     )

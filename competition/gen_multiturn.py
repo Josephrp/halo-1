@@ -6,7 +6,7 @@ For each kernel case (kernelgen2 output): turn 1 = teacher writes a kernel; if t
 
 Run:
   python -m competition.gen_multiturn --data competition/data/kernels --out competition/data/mt \
-      --provider nebius --model Qwen/Qwen3-235B-A22B-Instruct-2507 --turns 3 --limit 200 --seed 64122
+      --provider nebius --model Qwen/Qwen3-30B-A3B-Instruct-2507 --turns 3 --limit 200 --seed 64122
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--provider", default="nebius")
     ap.add_argument("--diversity-provider", default="openrouter")
-    ap.add_argument("--model", default="Qwen/Qwen3-235B-A22B-Instruct-2507")
-    ap.add_argument("--diversity-model", default="qwen/qwen3-coder:free")
+    ap.add_argument("--model", default="Qwen/Qwen3-30B-A3B-Instruct-2507")
+    ap.add_argument("--diversity-model", default="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free")
     ap.add_argument("--turns", type=int, default=3)
     ap.add_argument("--samples", type=int, default=4, help="trajectories per case")
     ap.add_argument("--limit", type=int, default=0)
