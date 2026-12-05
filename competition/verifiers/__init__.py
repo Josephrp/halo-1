@@ -28,11 +28,14 @@ VerifierFn = Callable[[dict[str, Any], dict[str, Any]], VerifierResult]
 _REGISTRY: dict[str, VerifierFn] = {}
 
 
-def register(name: str, fn: VerifierFn) -> VerifierFn:
-    if name in _REGISTRY:
-        raise ValueError(f"verifier {name!r} already registered")
-    _REGISTRY[name] = fn
-    return fn
+def register(name: str, fn: VerifierFn | None = None):
+    def deco(f: VerifierFn) -> VerifierFn:
+        if name in _REGISTRY:
+            raise ValueError(f"verifier {name!r} already registered")
+        _REGISTRY[name] = f
+        return f
+
+    return deco(fn) if fn is not None else deco
 
 
 def get(name: str) -> VerifierFn:
