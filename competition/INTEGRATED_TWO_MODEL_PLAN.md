@@ -1,4 +1,4 @@
-# Integrated Two-Model Plan v3: kernel-writer W + binary-filler F (Halo post-training only)
+# Integrated Two-Model Plan v4: kernel-writer W + binary-filler F (Halo post-training only)
 
 Date: 2026-12-05. Cutoff: 2026-12-10 23:59 CET. Track: ft-hf, Qwen/Qwen3-4B-Instruct-2507.
 VCV dropped (α=0 best, 120-step flat). Plain verified GRPO/SFT/DPO on Halo throughout.
@@ -7,10 +7,19 @@ VCV dropped (α=0 best, 120-step flat). Plain verified GRPO/SFT/DPO on Halo thro
 W (writes dequant/load kernels, multi-turn) + F (emits packed low-bit payloads) together quantize
 any target model, trained purely via Halo post-training. Demo later; artifacts now.
 
-## 0. Judging = verified verifiers, not LLM judges
-- All rewards/evals are **procedural verifiers** (compile+run+latency for kernels; decode+rel-err+ppl-guard for payloads). No LLM-as-judge anywhere in the reward path.
-- LLMs (Nebius/OpenRouter teachers) may **propose verifier code**, but every verifier is itself verified before use: (a) LLM review pass for holes/reward-hacking, (b) procedural test suite (known-good, known-bad, edge cases, adversarial cases like the stdin-reference hack we already closed), (c) only then wired into the reward.
-- Verifier registry in `competition/verifiers/` with tests; a verifier that fails its own tests is never used.
+## 0. Judging = verified verifiers, returned to the environment, iterated by Vibe subagents
+- Verifiers live **inside the environment**: each `halo.environments` task ships its verifier(s) with it
+  (the environment renders the episode AND returns the procedurally verified outcome). Rewards never call
+  an external LLM judge.
+- Verifiers are also published in **primeintellect/verifiers** format (the standard verifiers-library
+  rubric/env interface) so they are reusable outside Halo, AND as **whitecircle/halo environments** so they
+  ship with the repo. Both publish paths are validated against the same test suite before release.
+- **Iteration loop**: Mistral Vibe subagents (this environment, tools.agents) take each verifier through
+  review -> fix -> improve cycles: LLM review for reward-hacking holes, procedural adversarial tests
+  (known-good/bad/edge/adversarial), then re-verify; a verifier that fails its own tests is never published
+  or wired into a reward. Subagent runs are logged for the trajectories record.
+- Validation before use: run the verifier against the reference implementation (in-memory, stdin - the
+  reward-hack-closed pattern) and against the base model on held-out families; only then wire into GRPO.
 
 ## 1. Data generation — focused, diverse, cheap
 Teacher sources (budget-tracked in scratchpad/budgets.json, ≤$100/provider):
@@ -41,11 +50,7 @@ fixed per run and recorded in the manifest; 3 repeats per point, same job, same 
 - Train longer where cheap: SFT epochs up on L4 (data is the bottleneck, not GPU-hours); GRPO stays 30-step arms
   but more seeds/arms; consider 60-step arm once at one seed to test the flat-120-step signal.
 
-## 4. Halo ecosystem as the improvement substrate
-- Rewards run inside `halo.environments` (environment renders episodes, returns verifiable outcomes) � the verifier registry plugs in there, not into ad-hoc scripts.
-- Weight sync + async rollouts + SGLang/vLLM clients reused for GRPO arms; reference-benchmark kit for any speed claims; `make verify-ep` comparison harnesses to prove base behavior unchanged.
-- Recipes under `examples/` are the config base; unknown config keys are refused, so all changes go through declared keys.
-- Verifier changes are code-reviewed like any halo patch: ruff + CPU tests in the image before push.
+## 4. How Halo helps more
 - `halo.environments` + `scripts/training/grpo/environmental.py` for multi-turn env rollouts (Ray actors),
   weight sync to SGLang, async rollouts — reuse, don't rebuild.
 - Reference benchmarks kit for any speed claims; comparison harnesses (`make verify-ep`) to prove training
