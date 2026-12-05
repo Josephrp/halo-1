@@ -1,55 +1,67 @@
-# Integrated Two-Model Plan: kernel-writer + binary-filler (Halo post-training only)
+# Integrated Two-Model Plan v2: kernel-writer W + binary-filler F (Halo post-training only)
 
-Date: 2026-12-05. Cutoff: 2026-12-10 23:59 CET. Track: ft-hf, model Qwen/Qwen3-4B-Instruct-2507.
-VCV is dropped (α=0 was the best arm; 120-step flat). Everything below uses plain verified GRPO/SFT/DPO on Halo.
+Date: 2026-12-05. Cutoff: 2026-12-10 23:59 CET. Track: ft-hf, Qwen/Qwen3-4B-Instruct-2507.
+VCV dropped (α=0 best, 120-step flat). Plain verified GRPO/SFT/DPO on Halo throughout.
 
 ## End state
-Two Halo-post-trained models that together quantize any target model:
-- **Writer model W**: given a target op/weight spec, emits a correct, fast dequant/load kernel (multi-turn: write → compile → profile → fix).
-- **Filler model F**: given real weight tensors, emits the packed low-bit payload (codes + scales + header) in the exact format W's kernels decode.
-- Demo (later): W + F quantize a real public model end-to-end; artifact = smaller checkpoint + ppl/size report.
+W (writes dequant/load kernels, multi-turn) + F (emits packed low-bit payloads) together quantize
+any target model, trained purely via Halo post-training. Demo later; artifacts now.
 
-## Current assets (reuse)
-- `competition/kernelgen2.py`, `competition/kernel_vcv_trainer.py`, `competition/eval_kernel.py` — kernel cases, env, eval (holdout families held out).
-- `competition/teacher_gen.py`, `teacher_dpo.py` (57 DPO pairs), `modal_sft.py` → `Tonic/halo-kernel-sft-r1`.
-- Pilot result: 30-step α=0 holdout pass@1 0.833 vs base 0.500 (`Tonic/halo-kernel-vcv-best`).
-- `competition/wsgen.py` (QuantConfig grid, fake_quantize_block, ppl guard), `competition/ws_demo.py` (emit-step verifier + real-model artifact builder), `competition/model_card.py`.
-- Verifier fixes already in: proxy/full scale match, reference-in-memory stdin (reward-hack closed), ppl sign fix.
+## 1. Data generation — focused, diverse, cheap
+Teacher sources (budget-tracked in scratchpad/budgets.json, ≤$100/provider):
+- **Nebius Token Factory** (`https://api.tokenfactory.nebius.com/v1`, key in scratchpad): free tier serves
+  big instruct models (e.g. Qwen3-235B-A22B-Instruct-2507) — use as the *primary teacher* for kernel code.
+- **OpenRouter** (`:free` slugs rotate; good picks for coding: Qwen3-Coder:free, GLM-4.5-Air, Kimi K2.6;
+  limits ~20 rpm / 50–1000 req/day) — use for *diversity* (second teacher, paraphrase, judge-of-quality).
+- Never use a private HF repo for teachers; all teacher outputs verified locally before use.
+Diversity axes for kernel cases: op family (matmul variants, attention pieces, norm, activations, reductions,
+convs), shape regimes (small/large/odd), precision (bf16/fp16), target (correctness-only vs speed),
+difficulty tier. Multi-turn trajectories: write → compile → profile → fix (Kevin 2507.11948, Dr. Kernel
+KernelGym). Filler data: real weight chunks from several public models (0.6B–4B), low-rank SVID-style payloads
+(LittleBit 2506.13771) so 4B passes the ppl guard; block-fakequant kept as a control arm.
+Scale: 2–5k verified multi-turn trajectories for W; 2k+ verified payload chunks for F. Whole families/models held out.
 
-## Model W — kernel writer
-Data:
-1. Multi-turn trajectories per kernel case: turn 1 = initial kernel, turn 2+ = fix after compile/profile feedback (Kevin 2507.11948; Dr. Kernel KernelGym). Synthesize with a strong teacher via OpenRouter, verify every turn (compile + run + latency).
-2. Scale: 130 rows → 2–5k verified rows across all kernel families; keep 2 families fully held out for eval.
-3. DPO pairs from failed turns (chosen = fixed verified turn, rejected = failed turn) — we already have the pipeline (`teacher_dpo.py`).
-Training:
-4. SFT on verified multi-turn trajectories (warm start from `Tonic/halo-kernel-sft-r1`).
-5. GRPO with plain group-relative advantage (no VCV), optionally TRLOO leave-one-out (arXiv 2602.05885) as a variant arm; reward = verified correctness + measured speedup (profiling-based reward, PR/PRS per Dr. Kernel).
-6. Sweep: seeds {731, 732, 733} × {single-turn-only, multi-turn} × 3 repeats; report all points incl. slowdowns (manifest requires ≥3 same-job measurements).
-Infra: HF Jobs two-job layout (trainer + SGLang server) — the proven path; Modal colocated weight-sync is blocked by the `/pause_generation` bug (file upstream). rtx-pro-6000 flavor.
+## 2. Seeds — randomized, not clustered
+Drop 731/732/733 (clustered, and 732's base was saturated). Use random 5-digit seeds e.g. **64122, 90417, 11893**,
+fixed per run and recorded in the manifest; 3 repeats per point, same job, same seed, all points reported.
 
-## Model F — binary filler
-Data:
-1. Real weight chunks (256-float slices of real matrices from public models) → payload rows {config, blocks:[{scale, q}]} produced by the reference encoder, verified by decode (rel err ≤ 1e-3).
-2. Use low-rank SVID-style payloads (LittleBit 2506.13771) so int4/block128 passes the ppl guard on 4B too; ws3 showed plain int4 on 4B fails guard 0.5 (Δ 2.15–8.90) while 0.6B passes (+0.30).
-3. Scale: 256-sample slice → 2k+ chunks across layers/models; whole models held out for eval.
-Training:
-4. SFT on verified payload rows (emit format = exactly what `ws_demo.py` verifies).
-5. GRPO with verifier reward on emit: decode(payload) vs reference chunk; plus ppl guard on the eval slice.
-6. Sweep: seeds × {block-fakequant, low-rank-binary} × 3 repeats.
-Infra: Modal L4 (cheap, proven for 4B LoRA SFT/synthesis) with our own image `cr.hf.co/tonic/halo-grpo:v12`.
+## 3. Compute: Modal + HuggingFace together
+- **Modal** (L4 $0.79/hr, A100 when needed) with our own image `cr.hf.co/tonic/halo-grpo:v12` (HF container
+  registry) for: data synthesis, SFT, F training, demos. HF Spaces used for any public demo/trackio logging
+  (`Tonic/halo-kernel-grpo-trackio` pattern) — Modal computes, HF hosts/artifacts/logs.
+- **HF Jobs** (rtx-pro-6000, $2.75/hr, $74.27/$100 spent) for W's GRPO arms as two jobs (trainer + SGLang server) —
+  the proven layout; colocated Modal weight-sync is blocked by the `/pause_generation` bug (file upstream).
+- Both models do **not** need separate remote VMs for everything: synthesis + SFT + F fit one L4; W's GRPO needs
+  trainer+server (2 jobs) but only for short 30-step arms. Eval of arms can run via OpenRouter/Nebius API (no GPU).
+- Train longer where cheap: SFT epochs up on L4 (data is the bottleneck, not GPU-hours); GRPO stays 30-step arms
+  but more seeds/arms; consider 60-step arm once at one seed to test the flat-120-step signal.
 
-## Evaluation (one command each)
-- W: `python -m competition.eval_kernel --base_url <server>/v1 --holdout N --seed S` → holdout pass@1 vs base, whole families held out.
-- F: `python -m competition.ws_demo --emit-model <F>` → emit rel err + artifact size + ppl delta on seeded WikiText-2 slice.
+## 4. How Halo helps more
+- `halo.environments` + `scripts/training/grpo/environmental.py` for multi-turn env rollouts (Ray actors),
+  weight sync to SGLang, async rollouts — reuse, don't rebuild.
+- Reference benchmarks kit for any speed claims; comparison harnesses (`make verify-ep`) to prove training
+  didn't change base behavior.
+- Recipes under `examples/grpo/environmental/kernel/` as the base configs.
 
-## Milestones to Dec 10
-1. Multi-turn synthesis pipeline running (Modal L4) — 500+ verified trajectories.
-2. W SFT+GRPO sweep (HF Jobs), multi-seed, all points reported.
-3. F payload dataset 2k+ chunks (real weights), SFT on Modal, emit-skill A/B vs base.
-4. Artifacts on HF with compliant cards (`competition/model_card.py`), datasets public.
-5. Manifest + SUBMISSION.md truthful at every commit; push to `Josephrp/halo:submission` well before cutoff.
+## 5. Training plan
+W: SFT (multi-turn verified trajectories, warm start `Tonic/halo-kernel-sft-r1`) → GRPO arms on HF Jobs:
+  seeds {64122, 90417, 11893} × {single-turn-only, multi-turn} × {plain-GRPO, TRLOO} × 3 repeats, 30 steps,
+  reward = verified correctness + measured speedup (profiling reward per Dr. Kernel).
+F: SFT on payload chunks (Modal L4) → GRPO with emit-verifier reward, seeds × {block-fakequant, low-rank} × 3.
+DPO stage from failed turns before GRPO (pipeline exists: `teacher_dpo.py`).
+
+## 6. Evaluation (one command each)
+- W: `python -m competition.eval_kernel --base_url <server>/v1 --holdout N --seed S` (holdout pass@1 vs base).
+- F: `python -m competition.ws_demo --emit-model <F>` (emit rel err + artifact size + ppl delta on seeded WikiText-2).
+
+## 7. Milestones to Dec 10
+1. Teacher pipeline wired to Nebius + OpenRouter, synthesis running on Modal L4 (500+ trajectories).
+2. W: SFT + GRPO sweep on HF Jobs, randomized seeds, all points reported.
+3. F: payload dataset 2k+ chunks, SFT on Modal, emit A/B vs base.
+4. Public artifacts (models, datasets, cards via `competition/model_card.py`), trackio space for logs.
+5. Truthful `submission.yaml` + `SUBMISSION.md` at every commit; push to `Josephrp/halo:submission` well before cutoff.
 
 ## Risks
-- HF Jobs budget: $74.27 of $100 used; keep arms small (30 steps), reuse server job where possible.
-- Modal budget ~$0.15 used; L4 synthesis is cheap.
-- Colocated Modal GRPO stays blocked; do not spend more time there.
+- Free-tier rate limits (OpenRouter 50–1000/day) → batch synthesis, cache aggressively, Nebius as primary.
+- HF Jobs budget $25.73 left → keep arms 30-step, share server job across arms where possible.
+- Modal colocated GRPO blocked — don't spend time there.
