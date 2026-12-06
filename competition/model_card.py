@@ -32,6 +32,18 @@ tags:
 - halo-competition
 - whitecircle-halo-competition
 {extra_tags}
+datasets:
+- Tonic/halo-kernel-mt-data
+model-index:
+- name: {title}
+  results:
+  - task:
+      type: text-generation
+      name: Evaluation
+    metrics:
+    - type: custom
+      value: {results}
+      name: eval results (see body)
 ---
 
 # {title}
