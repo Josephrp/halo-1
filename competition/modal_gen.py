@@ -1,24 +1,32 @@
-"""Track 1 data generation on Modal, cost-optimized: CPU collect (teachers + syntax prefilter),
-then one spot L4 for batch GPU verification. Larger dataset: 400 train cases, seed 64122.
+"""Track 1 data generation on Modal, resilient: CPU collect with periodic HF flush (survives
+timeouts), parallel incremental spot-L4 verification that tails the pending dataset.
 
 Run from the repo root:
   set -a; . scratchpad/modal.env; set +a; export MODAL_IMAGE_BUILDER_VERSION=2025.06
-  modal run competition/modal_gen.py
+  modal run competition/modal_gen.py::collect &   # background
+  modal run competition/modal_gen.py::verify      # tails pending, verifies incrementally
 """
 
 from __future__ import annotations
 
+import importlib
+import json
 import logging
+import os
 import subprocess
+import sys
+import time
+from pathlib import Path
 
 import modal
 from huggingface_hub import HfApi, snapshot_download, upload_folder
 
 OUT_REPO = "Tonic/halo-kernel-mt-data"
+PENDING_REPO = "Tonic/halo-kernel-mt-pending"
 SEED = 64122
 N_TRAIN = 400
 
-app = modal.App("halo-kernel-mt-gen-v2")
+app = modal.App("halo-kernel-mt-gen-v3")
 base_image = (
     modal.Image.from_registry("cr.hf.co/tonic/halo-grpo:v12")
     .add_local_dir("competition", "/workspace/competition")
@@ -26,10 +34,12 @@ base_image = (
 )
 
 
-@app.function(image=base_image, secrets=[modal.Secret.from_name("halo-hf"), modal.Secret.from_name("halo-teachers")], timeout=14400)
+@app.function(image=base_image, secrets=[modal.Secret.from_name("halo-hf"), modal.Secret.from_name("halo-teachers")], timeout=86400)
 def collect():
-    """CPU-only: generate kernel cases and collect multi-turn teacher sources (no GPU verify)."""
+    """CPU-only, 24h timeout: generate 400 kernel cases (seed 64122) + collect multi-turn teacher
+    sources with syntax prefilter; flush pending.jsonl to HF every 50 trajectories."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    HfApi().create_repo(repo_id=PENDING_REPO, repo_type="dataset", exist_ok=True, private=True)
     subprocess.run(
         ["/usr/bin/python3", "-m", "competition.kernelgen2", "--output", "/workspace/competition/data/kernels-mt",
          "--device", "cpu", "--train", str(N_TRAIN), "--holdout", "8", "--seed", str(SEED), "--holdout-families", "2"],
@@ -39,37 +49,64 @@ def collect():
         ["/usr/bin/python3", "-m", "competition.gen_multiturn", "--data", "/workspace/competition/data/kernels-mt",
          "--out", "/tmp/mt", "--provider", "nebius",
          "--model", "Qwen/Qwen3-30B-A3B-Instruct-2507", "--diversity-provider", "nebius",
-         "--diversity-model", "zai-org/GLM-5.3-Flash", "--turns", "3", "--samples", "4", "--concurrency", "8",
-         "--limit", str(N_TRAIN), "--seed", str(SEED), "--no-verify"],
+         "--diversity-model", "zai-org/GLM-5.3-Flash", "--turns", "3", "--samples", "4",
+         "--limit", str(N_TRAIN), "--seed", str(SEED), "--no-verify", "--concurrency", "8",
+         "--flush-every", "50", "--flush-repo", PENDING_REPO],
         cwd="/workspace", check=True,
     )
-    api = HfApi()
-    api.create_repo(repo_id="Tonic/halo-kernel-mt-pending", repo_type="dataset", exist_ok=True, private=True)
-    upload_folder(folder_path="/tmp/mt", repo_id="Tonic/halo-kernel-mt-pending", repo_type="dataset",
-                  commit_message=f"pending multi-turn sources, seed {SEED}")
-    logging.info("uploaded pending sources")
     return "collected"
 
 
-@app.function(gpu="L4", image=base_image, secrets=[modal.Secret.from_name("halo-hf")], timeout=14400)
+@app.function(gpu="L4", image=base_image, secrets=[modal.Secret.from_name("halo-hf")], timeout=86400)
 def verify(upload_repo: str = OUT_REPO):
-    """Spot L4: batch-verify all collected turns with the procedural verifier, upload dataset."""
+    """L4: incrementally verify trajectories as they land in the pending repo; upload verified set."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     subprocess.run(
         ["/usr/bin/python3", "-m", "competition.kernelgen2", "--output", "/workspace/competition/data/kernels-mt",
          "--device", "cuda", "--train", str(N_TRAIN), "--holdout", "8", "--seed", str(SEED), "--holdout-families", "2"],
         cwd="/workspace", check=True,
     )
-    snap = snapshot_download("Tonic/halo-kernel-mt-pending", repo_type="dataset")
-    subprocess.run(
-        ["/usr/bin/python3", "-m", "competition.verify_batch", "--data", "/workspace/competition/data/kernels-mt",
-         "--pending", snap + "/pending.jsonl", "--out", "/workspace/competition/data/mt/multiturn.jsonl"],
-        cwd="/workspace", check=True,
-    )
+    sys.path.insert(0, "/workspace")
+    verifiers = importlib.import_module("competition.verifiers")
+    sandbox_factory = importlib.import_module("halo.environments.sandbox.factory")
+    sandbox = sandbox_factory.build_sandbox("local", memory_limit_mb=32768)
+    verifier = verifiers.get("kernel_compile_run")
     api = HfApi()
+    seen = 0
+    out_path = "/workspace/competition/data/mt/multiturn.jsonl"
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    while True:
+        try:
+            snap = snapshot_download(PENDING_REPO, repo_type="dataset")
+            pending = Path(snap + "/pending.jsonl").read_text(encoding="utf-8").splitlines()
+            done = os.path.exists(snap + "/mt-done")
+        except Exception:
+            pending, done = [], False
+        if len(pending) > seen:
+            with open(out_path, "a", encoding="utf-8") as handle:
+                for line in pending[seen:]:
+                    traj = json.loads(line)
+                    case_dir = "/workspace/competition/data/kernels-mt/" + traj["case"]
+                    for turn in traj["turns"]:
+                        vr = verifier({"source": turn["source"]}, {"sandbox": sandbox, "case_dir": case_dir})
+                        turn["passed"] = vr.passed
+                        turn["score"] = vr.score
+                        turn["details"] = vr.details
+                    traj["solved"] = bool(traj["turns"]) and traj["turns"][-1]["passed"]
+                    handle.write(json.dumps(traj, sort_keys=True) + "\n")
+            seen = len(pending)
+            handle.flush()
+            logging.info("verified %d trajectories so far", seen)
+            api.create_repo(repo_id=upload_repo, repo_type="dataset", exist_ok=True, private=False)
+            upload_folder(folder_path=os.path.dirname(out_path), repo_id=upload_repo, repo_type="dataset",
+                          commit_message=f"verified {seen} trajectories")
+        if done:
+            logging.info("collect done; final upload")
+            break
+        time.sleep(60)
     api.create_repo(repo_id=upload_repo, repo_type="dataset", exist_ok=True, private=False)
-    upload_folder(folder_path="/workspace/competition/data/mt", repo_id=upload_repo, repo_type="dataset",
-                  commit_message=f"track1 multi-turn kernel trajectories, {N_TRAIN} cases seed {SEED}, batch-verified")
+    upload_folder(folder_path=os.path.dirname(out_path), repo_id=upload_repo, repo_type="dataset",
+                  commit_message="final verified multi-turn dataset")
     logging.info("uploaded to %s", upload_repo)
     return upload_repo
 
@@ -77,4 +114,3 @@ def verify(upload_repo: str = OUT_REPO):
 if __name__ == "__main__":
     with app.run():
         logging.info("%s", collect.remote())
-        logging.info("%s", verify.remote())
