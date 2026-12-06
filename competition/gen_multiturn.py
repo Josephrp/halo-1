@@ -12,6 +12,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import logging
 import random
@@ -41,6 +42,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=64122)
     ap.add_argument("--max-tokens", type=int, default=2048)
+    ap.add_argument("--no-verify", action="store_true", help="collect sources only (CPU ast prefilter); verify later in batch")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
@@ -52,7 +54,8 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
 
     n_traj = n_verified_turns = 0
-    with (args.out / "multiturn.jsonl").open("w", encoding="utf-8") as handle:
+    out_name = "pending.jsonl" if args.no_verify else "multiturn.jsonl"
+    with (args.out / out_name).open("w", encoding="utf-8") as handle:
         for row in rows:
             case_dir = args.data / row["case"]
             for _ in range(args.samples):
@@ -75,18 +78,35 @@ def main() -> None:
                     if res is None:
                         break
                     source = extract_kernel_source(res.text)
+                    if args.no_verify:
+                        try:
+                            ast.parse(source)
+                            ok = True
+                        except SyntaxError:
+                            ok = False
+                        vr = None
+                        turns.append({"turn": turn, "provider": provider, "model": model,
+                                      "source": source, "passed": ok, "syntax_ok": ok})
+                        if not ok:
+                            continue
+                        if turn == args.turns - 1:
+                            break
+                        continue
                     vr = verifier({"source": source}, {"sandbox": sandbox, "case_dir": str(case_dir)})
                     turns.append({"turn": turn, "provider": provider, "model": model,
                                   "source": source, "passed": vr.passed, "score": vr.score, "details": vr.details})
                     n_verified_turns += int(vr.passed)
                     if vr.passed:
                         break
-                traj = {"case": row["case"], "seed": args.seed, "turns": turns, "solved": turns[-1]["passed"]}
+                solved = turns[-1].get("passed", False) if turns else False
+                if args.no_verify:
+                    solved = bool(turns) and all(t.get("syntax_ok", False) for t in turns)
+                traj = {"case": row["case"], "seed": args.seed, "turns": turns, "solved": solved}
                 n_traj += 1
                 handle.write(json.dumps(traj, sort_keys=True) + "\n")
                 if n_traj % 25 == 0:
                     logging.info("trajectories=%d verified_turns=%d", n_traj, n_verified_turns)
-    logging.info("DONE trajectories=%d verified_turns=%d -> %s", n_traj, n_verified_turns, args.out / "multiturn.jsonl")
+    logging.info("DONE trajectories=%d verified_turns=%d -> %s", n_traj, n_verified_turns, args.out / out_name)
 
 
 if __name__ == "__main__":
