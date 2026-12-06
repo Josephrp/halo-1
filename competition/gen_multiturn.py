@@ -100,6 +100,7 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--flush-every", type=int, default=50)
     ap.add_argument("--flush-repo", default="")
+    ap.add_argument("--out-name", default="")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
@@ -109,7 +110,7 @@ def main() -> None:
     sandbox = build_sandbox("local", memory_limit_mb=32768)
     verifier = get("kernel_compile_run")
     args.out.mkdir(parents=True, exist_ok=True)
-    out_name = "pending.jsonl" if args.no_verify else "multiturn.jsonl"
+    out_name = args.out_name or ("pending.jsonl" if args.no_verify else "multiturn.jsonl")
     out_path = args.out / out_name
 
     n_traj = 0

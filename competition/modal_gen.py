@@ -35,14 +35,14 @@ base_image = (
 
 
 @app.function(image=base_image, secrets=[modal.Secret.from_name("halo-hf"), modal.Secret.from_name("halo-teachers")], timeout=86400)
-def collect():
+def collect(seed: int = SEED):
     """CPU-only, 24h timeout: generate 400 kernel cases (seed 64122) + collect multi-turn teacher
     sources with syntax prefilter; flush pending.jsonl to HF every 50 trajectories."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     HfApi().create_repo(repo_id=PENDING_REPO, repo_type="dataset", exist_ok=True, private=True)
     subprocess.run(
         ["/usr/bin/python3", "-m", "competition.kernelgen2", "--output", "/workspace/competition/data/kernels-mt",
-         "--device", "cpu", "--train", str(N_TRAIN), "--holdout", "8", "--seed", str(SEED), "--holdout-families", "2"],
+         "--device", "cpu", "--train", str(N_TRAIN), "--holdout", "8", "--seed", str(seed), "--holdout-families", "2"],
         cwd="/workspace", check=True,
     )
     subprocess.run(
@@ -50,11 +50,12 @@ def collect():
          "--out", "/tmp/mt", "--provider", "nebius",
          "--model", "Qwen/Qwen3-30B-A3B-Instruct-2507", "--diversity-provider", "nebius",
          "--diversity-model", "zai-org/GLM-5.3-Flash", "--turns", "3", "--samples", "4",
-         "--limit", str(N_TRAIN), "--seed", str(SEED), "--no-verify", "--concurrency", "8",
-         "--flush-every", "50", "--flush-repo", PENDING_REPO],
+         "--limit", str(N_TRAIN), "--seed", str(seed), "--no-verify", "--concurrency", "8",
+         "--flush-every", "50", "--flush-repo", PENDING_REPO,
+         "--out-name", f"pending-{seed}.jsonl"],
         cwd="/workspace", check=True,
     )
-    return "collected"
+    return f"collected seed={seed}"
 
 
 @app.function(gpu="L4", image=base_image, secrets=[modal.Secret.from_name("halo-hf")], timeout=86400)
@@ -78,7 +79,11 @@ def verify(upload_repo: str = OUT_REPO):
     while True:
         try:
             snap = snapshot_download(PENDING_REPO, repo_type="dataset")
-            pending = Path(snap + "/pending.jsonl").read_text(encoding="utf-8").splitlines()
+            _glob = importlib.import_module("glob")
+
+            pending = []
+            for f in sorted(_glob.glob(snap + "/pending-*.jsonl")):
+                pending.extend(Path(f).read_text(encoding="utf-8").splitlines())
             done = os.path.exists(snap + "/mt-done")
         except Exception:
             pending, done = [], False
