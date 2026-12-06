@@ -84,13 +84,8 @@ def main() -> None:
                             ok = True
                         except SyntaxError:
                             ok = False
-                        vr = None
                         turns.append({"turn": turn, "provider": provider, "model": model,
                                       "source": source, "passed": ok, "syntax_ok": ok})
-                        if not ok:
-                            continue
-                        if turn == args.turns - 1:
-                            break
                         continue
                     vr = verifier({"source": source}, {"sandbox": sandbox, "case_dir": str(case_dir)})
                     turns.append({"turn": turn, "provider": provider, "model": model,
