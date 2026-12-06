@@ -36,7 +36,7 @@ tags:
 
 # {title}
 
-**For the White Circle Halo Competition.** Team lead: @MagellaX.
+**For the White Circle Halo Competition.** Team lead: @Josephrp.
 
 ## What this is
 {purpose}
