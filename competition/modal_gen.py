@@ -39,7 +39,7 @@ def collect():
         ["/usr/bin/python3", "-m", "competition.gen_multiturn", "--data", "/workspace/competition/data/kernels-mt",
          "--out", "/tmp/mt", "--provider", "nebius",
          "--model", "Qwen/Qwen3-30B-A3B-Instruct-2507", "--diversity-provider", "nebius",
-         "--diversity-model", "zai-org/GLM-5.3-Flash", "--turns", "3", "--samples", "4",
+         "--diversity-model", "zai-org/GLM-5.3-Flash", "--turns", "3", "--samples", "4", "--concurrency", "8",
          "--limit", str(N_TRAIN), "--seed", str(SEED), "--no-verify"],
         cwd="/workspace", check=True,
     )
