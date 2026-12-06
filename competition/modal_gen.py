@@ -51,7 +51,7 @@ def collect():
     return "collected"
 
 
-@app.function(gpu="L4", spot=True, image=base_image, secrets=[modal.Secret.from_name("halo-hf")], timeout=14400)
+@app.function(gpu="L4", image=base_image, secrets=[modal.Secret.from_name("halo-hf")], timeout=14400)
 def verify(upload_repo: str = OUT_REPO):
     """Spot L4: batch-verify all collected turns with the procedural verifier, upload dataset."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
