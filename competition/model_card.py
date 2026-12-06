@@ -45,7 +45,7 @@ memorization.
 - **Steps:** {steps} | **generations per prompt:** {gens} | **batch:** {batch}
 - **Repo commit:** `{commit}` | **HF Jobs job id:** `{job_id}`
 - **Full command:** see `competition/FULL_RUN_PLAN.md` in
-  `MagellaX/halo-private` (branch `ft-hf-kernel-rl`).
+  `Josephrp/halo-1` (branch `submission`).
 
 ## Base model and license
 
@@ -83,7 +83,7 @@ both wall times, commit, job id) are in `completions/` and the job logs.
 
 ## Contact
 
-Team lead: @MagellaX
+Team lead: @Josephrp
 """
 
 

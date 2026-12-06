@@ -78,8 +78,10 @@ def one_trajectory(row, case_dir, sandbox, verifier, args, seed: int, n_verified
 
 
 def flush(path: Path, repo: str, message: str) -> None:
-    HfApi().upload_file(path_or_fileobj=str(path), path_in_repo=path.name,
-                        repo_id=repo, repo_type="dataset", commit_message=message)
+    api = HfApi()
+    api.create_repo(repo_id=repo, repo_type="dataset", exist_ok=True, private=True)
+    api.upload_file(path_or_fileobj=str(path), path_in_repo=path.name,
+                    repo_id=repo, repo_type="dataset", commit_message=message)
 
 
 def main() -> None:

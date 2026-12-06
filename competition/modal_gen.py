@@ -73,23 +73,38 @@ def verify(upload_repo: str = OUT_REPO):
     sandbox = sandbox_factory.build_sandbox("local", memory_limit_mb=32768)
     verifier = verifiers.get("kernel_compile_run")
     api = HfApi()
-    seen = 0
+    stable = [0]
     out_path = "/workspace/competition/data/mt/multiturn.jsonl"
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    # resume across preemptions: load already-verified trajectories from the upload repo
+    done_keys = set()
+    try:
+        prev = snapshot_download(upload_repo, repo_type="dataset")
+        prev_file = Path(prev) / "multiturn.jsonl"
+        if prev_file.exists():
+            for line in prev_file.read_text(encoding="utf-8").splitlines():
+                t = json.loads(line)
+                done_keys.add((t["case"], t.get("seed")))
+            Path(out_path).write_text(prev_file.read_text(encoding="utf-8"), encoding="utf-8")
+            logging.info("resuming with %d already-verified trajectories", len(done_keys))
+    except Exception:
+        pass
     while True:
         try:
             snap = snapshot_download(PENDING_REPO, repo_type="dataset")
             _glob = importlib.import_module("glob")
 
             pending = []
-            for f in sorted(_glob.glob(snap + "/pending-*.jsonl")):
+            for f in sorted(_glob.glob(snap + "/pending*.jsonl")):
                 pending.extend(Path(f).read_text(encoding="utf-8").splitlines())
             done = os.path.exists(snap + "/mt-done")
         except Exception:
             pending, done = [], False
-        if len(pending) > seen:
+        fresh = [l for l in pending
+                 if (json.loads(l)["case"], json.loads(l).get("seed")) not in done_keys]
+        if fresh:
             with open(out_path, "a", encoding="utf-8") as handle:
-                for line in pending[seen:]:
+                for line in fresh:
                     traj = json.loads(line)
                     case_dir = "/workspace/competition/data/kernels-mt/" + traj["case"]
                     for turn in traj["turns"]:
@@ -99,15 +114,19 @@ def verify(upload_repo: str = OUT_REPO):
                         turn["details"] = vr.details
                     traj["solved"] = bool(traj["turns"]) and traj["turns"][-1]["passed"]
                     handle.write(json.dumps(traj, sort_keys=True) + "\n")
-            seen = len(pending)
+                    done_keys.add((traj["case"], traj.get("seed")))
             handle.flush()
-            logging.info("verified %d trajectories so far", seen)
+            logging.info("verified %d trajectories total", len(done_keys))
             api.create_repo(repo_id=upload_repo, repo_type="dataset", exist_ok=True, private=False)
             upload_folder(folder_path=os.path.dirname(out_path), repo_id=upload_repo, repo_type="dataset",
-                          commit_message=f"verified {seen} trajectories")
-        if done:
-            logging.info("collect done; final upload")
-            break
+                          commit_message=f"verified {len(done_keys)} trajectories")
+        if done and not fresh:
+            stable[0] += 1
+            if stable[0] >= 10:  # mt-done present and no new trajectories for 10 polls
+                logging.info("collect done and stable; final upload")
+                break
+        else:
+            stable[0] = 0
         time.sleep(60)
     api.create_repo(repo_id=upload_repo, repo_type="dataset", exist_ok=True, private=False)
     upload_folder(folder_path=os.path.dirname(out_path), repo_id=upload_repo, repo_type="dataset",
