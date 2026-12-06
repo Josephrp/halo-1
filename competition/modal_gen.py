@@ -18,7 +18,7 @@ OUT_REPO = "Tonic/halo-kernel-mt-data"
 SEED = 64122
 N_TRAIN = 400
 
-app = modal.App("halo-kernel-mt-gen")
+app = modal.App("halo-kernel-mt-gen-v2")
 base_image = (
     modal.Image.from_registry("cr.hf.co/tonic/halo-grpo:v12")
     .add_local_dir("competition", "/workspace/competition")
