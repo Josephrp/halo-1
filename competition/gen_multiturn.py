@@ -65,7 +65,7 @@ def main() -> None:
                 for turn in range(args.turns):
                     prompt = row["prompt"]
                     if turn > 0:
-                        prompt = prompt + FIX_SUFFIX + json.dumps(turns[-1]["details"])
+                        prompt = prompt + FIX_SUFFIX + json.dumps(turns[-1].get("details", {}))
                     res = None
                     for attempt in range(4):
                         try:
