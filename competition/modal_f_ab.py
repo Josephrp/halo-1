@@ -81,6 +81,21 @@ def f_ab(
     tok = AutoTokenizer.from_pretrained(MODEL)
     results = {}
 
+    # resume: skip (arm, block) pairs already emitted in a previous attempt
+    done: set[tuple[str, str]] = set()
+    try:
+        from huggingface_hub import hf_hub_download
+        prev = hf_hub_download(OUT_DATASET, f"ab_f_{tag}_emitted.jsonl", repo_type="dataset")
+        for line in Path(prev).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                e = json.loads(line)
+                done.add((e.get("arm", ""), e.get("block_id", "")))
+                results.setdefault(e.get("arm", ""), {"summary": None, "emitted": []})
+                results[e["arm"]]["emitted"].append(e)
+        logging.info("resuming with %d already-emitted blocks", len(done))
+    except Exception:
+        pass
+
     for arm in arms.split(","):
         adapter = adapter_repo if arm == "adapter" else None
         model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto")
@@ -89,8 +104,10 @@ def f_ab(
             model = PeftModel.from_pretrained(model, adapter, subfolder=adapter_subfolder or None)
         model.eval()
 
-        emitted = []
+        emitted = results.get(arm, {}).get("emitted", [])
         for b in blocks:
+            if (arm, b["block_id"]) in done:
+                continue
             prompt = emit_prompt(b["chunk"], bits, BLOCK, PIN)
             msgs = [{"role": "user", "content": prompt}]
             text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
@@ -107,6 +124,10 @@ def f_ab(
                             "payload": payload, "arm": arm})
             logging.info("[%s] %d/%d %s", arm, len(emitted), len(blocks), b["block_id"])
         results[arm] = {"summary": summarize(emitted, bits), "emitted": emitted}
+        # incremental flush so a client death loses at most one block
+        lines = "".join(json.dumps(e, sort_keys=True) + "\n" for a in results for e in results[a]["emitted"])
+        upload_file(path_or_fileobj=lines.encode(), path_in_repo=f"ab_f_{tag}_emitted.jsonl",
+                    repo_id=OUT_DATASET, repo_type="dataset", commit_message=f"partial {tag}")
         del model
         torch.cuda.empty_cache()
 
