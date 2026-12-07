@@ -82,9 +82,9 @@ def _trainer_python() -> str:
     /usr/bin/python3 in the sglang base fails triton's gcc JIT)."""
     for cand in ("python", "/usr/bin/python3"):
         if subprocess.run([cand, "-c", "import torch, transformers"], capture_output=True).returncode == 0:
-            subprocess.run([cand, "-m", "pip", "install", "--quiet", "trl==1.14.2", "trackio", "wandb"],
+            subprocess.run([cand, "-m", "pip", "install", "--quiet", "trl==1.14.2", "trackio", "wandb", "clearml"],
                            capture_output=True)
-            if subprocess.run([cand, "-c", "import trl, trackio, wandb"], capture_output=True).returncode == 0:
+            if subprocess.run([cand, "-c", "import trl, trackio, wandb, clearml"], capture_output=True).returncode == 0:
                 return cand
     raise RuntimeError("no working trainer python found")
 
