@@ -154,6 +154,7 @@ def train_f_sft(
         "model_name_or_path": "Qwen/Qwen3-4B-Instruct-2507",
         "dataset": [str(msg_path)],
         "conversation_field": "messages",
+        "assistant_message_template": "<|im_start|>assistant\n",
         "use_peft": True, "lora_r": 16, "lora_alpha": 32,
         "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
         "per_device_train_batch_size": 4,
