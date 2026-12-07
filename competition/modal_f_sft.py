@@ -166,7 +166,7 @@ def train_f_sft(
         "bf16": True,
         "save_strategy": "steps",
         "save_steps": save_steps,
-        "max_length": 4096,
+        "max_length": 8192,
         "logging_steps": 5,
         "seed": seed,
         "data_seed": seed,
