@@ -48,7 +48,7 @@ image = (
 def f_ab(
     adapter_repo: str = "Tonic/halo-ws-f-sft",
     adapter_subfolder: str = "",  # latest checkpoint-N
-    n_blocks: int = 64,
+    n_blocks: int = 24,
     bits: int = BITS,
     arms: str = "base,adapter",
     tag: str = "v1",
@@ -96,7 +96,7 @@ def f_ab(
             text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
             inputs = tok(text, return_tensors="pt").to(model.device)
             with torch.no_grad():
-                out = model.generate(**inputs, max_new_tokens=6144, do_sample=False,
+                out = model.generate(**inputs, max_new_tokens=4096, do_sample=False,
                                      pad_token_id=tok.eos_token_id)
             gen = tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
             try:
