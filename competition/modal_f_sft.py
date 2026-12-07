@@ -110,14 +110,14 @@ def _watch_checkpoints(out_dir: str, upload_repo: str, stop: threading.Event) ->
     gpu="L4",
     image=image,
     secrets=[modal.Secret.from_name("halo-hf")],
-    timeout=21600,
+    timeout=28800,
 )
 def train_f_sft(
     upload_repo: str = OUT_REPO,
     models: str = ",".join(DEFAULT_MODELS),
     blocks_per_model: int = 500,
     seed: int = 4242,
-    epochs: float = 3.0,
+    epochs: float = 2.0,
     save_steps: int = 100,
     tag: str = "multi",
 ) -> str:
