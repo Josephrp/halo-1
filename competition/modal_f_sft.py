@@ -172,6 +172,8 @@ def train_f_sft(
         "data_seed": seed,
         "output_dir": f"/tmp/halo-ws-f-sft-{tag}",
         "report_to": ["trackio"],
+        "trackio_space_id": TRACKIO_SPACE,
+        "trackio_project": f"f-sft-{tag}",
     }
     recipe_path = Path(f"/tmp/f-sft-{tag}.yaml")
     recipe_path.write_text(yaml.safe_dump(recipe))
