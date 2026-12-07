@@ -34,7 +34,7 @@ CONFIG_GRID = [(b, bl, p) for b in (2, 3, 4) for bl in (32, 64, 128) for p in (T
 
 app = modal.App("halo-ws-f-sft")
 image = (
-    modal.Image.from_registry("cr.hf.co/tonic/halo-grpo:v12")
+    modal.Image.from_registry("public.ecr.aws/whitecircle/halo:blackwell-1.3.0")
     .env({"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
     .add_local_dir("competition", "/workspace/competition")
     .add_local_dir("halo", "/workspace/halo")
