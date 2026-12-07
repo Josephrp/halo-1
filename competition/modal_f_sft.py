@@ -95,7 +95,7 @@ def _watch_checkpoints(out_dir: str, upload_repo: str, stop: threading.Event) ->
     while not stop.is_set():
         try:
             for d in sorted(Path(out_dir).glob("checkpoint-*")):
-                if d.name in seen or not (d / "adapter_config.json").exists():
+                if d.name in seen or not any(d.iterdir()):
                     continue
                 api.upload_folder(folder_path=str(d), path_in_repo=d.name, repo_id=upload_repo,
                                   repo_type="model", commit_message=f"checkpoint {d.name}")
@@ -184,6 +184,24 @@ def train_f_sft(
 
     api = HfApi()
     api.create_repo(repo_id=upload_repo, repo_type="model", exist_ok=True, private=False)
+
+    # resume from the latest uploaded checkpoint if this is a relaunch
+    from huggingface_hub import snapshot_download as _snap
+    out_dir = Path(recipe["output_dir"])
+    try:
+        remote = [f.path.split("/")[0] for f in api.list_repo_tree(upload_repo, repo_type="model")
+                  if f.path.startswith("checkpoint-")]
+        if remote:
+            latest = sorted(remote, key=lambda n: int(n.split("-")[1]))[-1]
+            logging.info("resuming from %s/%s", upload_repo, latest)
+            snap = _snap(upload_repo, repo_type="model", allow_patterns=f"{latest}/**")
+            import shutil
+            shutil.copytree(Path(snap) / latest, out_dir / latest, dirs_exist_ok=True)
+            recipe["resume_from_checkpoint"] = str(out_dir / latest)
+            recipe_path.write_text(yaml.safe_dump(recipe))
+    except Exception as e:
+        logging.warning("resume lookup failed: %s", e)
+
     stop = threading.Event()
     watcher = threading.Thread(target=_watch_checkpoints, args=(recipe["output_dir"], upload_repo, stop), daemon=True)
     watcher.start()
