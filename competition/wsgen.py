@@ -54,19 +54,19 @@ def config_grid() -> list[QuantConfig]:
     ]
 
 
-def fake_quantize_block(w, bits: int, block: int, pin: bool) -> object:
-    """Symmetric per-block fake quantization of a 2-D weight matrix (numpy/torch agnostic).
+def quantize_block_codes(w, bits: int, block: int, pin: bool) -> tuple[list[list[int]], list[float]]:
+    """Symmetric per-block quantization codes — the integer payload an emitter must produce.
 
-    Returns the dequantized matrix (same shape). `pin` clamps the two extreme bins
-    (LittleBit-style pin transition idea, reimplemented): with pin=True the outermost
-    quantization levels are merged, spending one level on clamping outliers.
+    Returns (q_codes, scales), one entry per block of `block` values. `pin` clamps the two
+    extreme bins (LittleBit-style pin transition): with pin=True the outermost quantization
+    levels are merged, spending one level on clamping outliers.
     """
     w = np.asarray(w, dtype=np.float32)
     levels = 2 ** (bits - 1)  # symmetric: [-levels, levels-1]
-    out = np.empty_like(w)
     flat = w.reshape(-1)
-    n = flat.shape[0]
-    for start in range(0, n, block):
+    qs: list[list[int]] = []
+    scales: list[float] = []
+    for start in range(0, flat.shape[0], block):
         chunk = flat[start : start + block]
         amax = float(np.max(np.abs(chunk))) or 1.0
         scale = amax / levels
@@ -76,7 +76,20 @@ def fake_quantize_block(w, bits: int, block: int, pin: bool) -> object:
             q = np.where(q <= -levels, -levels + 1, q)
             q = np.where(q >= levels - 1, levels - 2, q)
             scale = amax / (levels - 1)
-        out.reshape(-1)[start : start + block] = q * scale
+        qs.append([int(v) for v in q])
+        scales.append(scale)
+    return qs, scales
+
+
+def fake_quantize_block(w, bits: int, block: int, pin: bool) -> object:
+    """Dequantized fake-quantized matrix (same shape as `w`), built from quantize_block_codes."""
+    w = np.asarray(w, dtype=np.float32)
+    qs, scales = quantize_block_codes(w, bits, block, pin)
+    out = np.empty_like(w)
+    flat_out = out.reshape(-1)
+    flat = w.reshape(-1)
+    for i, start in enumerate(range(0, flat.shape[0], block)):
+        flat_out[start : start + block] = np.asarray(qs[i], dtype=np.float32) * scales[i]
     return out
 
 
