@@ -24,6 +24,13 @@ from huggingface_hub import HfApi, upload_folder
 
 OUT_REPO = "Tonic/halo-ws-f-sft"
 TRACKIO_SPACE = "Tonic/halo-trackio"
+DEFAULT_MODELS = [
+    "Qwen/Qwen3-0.6B",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+]
+CONFIG_GRID = [(b, bl, p) for b in (2, 3, 4) for bl in (32, 64, 128) for p in (True, False)]
 
 app = modal.App("halo-ws-f-sft")
 image = (
@@ -47,15 +54,16 @@ def reference_payload(chunk: list[float], bits: int, block: int, pin: bool) -> d
     return {"config": {"bits": bits, "block": block, "pin": pin}, "blocks": blocks}
 
 
-def build_rows(blocks: list[dict], bits: int, block: int, pin: bool) -> list[dict]:
-    """emit_prompt -> reference payload, kept only if it matches the reference encoder (payload_decode semantics)."""
+def build_rows(blocks: list[dict], configs: list[tuple[int, int, bool]]) -> list[dict]:
+    """emit_prompt -> reference payload per (bits, block, pin) config, kept only if the payload
+    matches the reference encoder (payload_decode semantics: decoded vs fake-quantized, rel <= 1e-3)."""
     import numpy as np
 
     from competition import wsgen
     from competition.ws_ab import emit_prompt, payload_rel_err
 
     rows = []
-    for b in blocks:
+    for b, (bits, block, pin) in zip(blocks, configs):
         prompt = emit_prompt(b["chunk"], bits, block, pin)
         payload = reference_payload(b["chunk"], bits, block, pin)
         reference = np.asarray(wsgen.fake_quantize_block(np.asarray(b["chunk"], dtype=np.float32),
@@ -65,8 +73,20 @@ def build_rows(blocks: list[dict], bits: int, block: int, pin: bool) -> list[dic
         rows.append({"messages": [
             {"role": "user", "content": prompt},
             {"role": "assistant", "content": json.dumps(payload)},
-        ]})
+        ], "model": b.get("model", "?"), "bits": bits, "block": block, "pin": pin})
     return rows
+
+
+def _trainer_python() -> str:
+    """Pick an interpreter with working torch+trl+trackio (sglang venv's triton builds fine;
+    /usr/bin/python3 in the sglang base fails triton's gcc JIT)."""
+    for cand in ("python", "/usr/bin/python3"):
+        if subprocess.run([cand, "-c", "import torch, transformers"], capture_output=True).returncode == 0:
+            subprocess.run([cand, "-m", "pip", "install", "--quiet", "trl==1.14.2", "trackio"],
+                           capture_output=True)
+            if subprocess.run([cand, "-c", "import trl, trackio"], capture_output=True).returncode == 0:
+                return cand
+    raise RuntimeError("no working trainer python found")
 
 
 def _watch_checkpoints(out_dir: str, upload_repo: str, stop: threading.Event) -> None:
@@ -94,15 +114,15 @@ def _watch_checkpoints(out_dir: str, upload_repo: str, stop: threading.Event) ->
 )
 def train_f_sft(
     upload_repo: str = OUT_REPO,
-    model: str = "Qwen/Qwen3-0.6B",
-    n_blocks: int = 2000,
+    models: str = ",".join(DEFAULT_MODELS),
+    blocks_per_model: int = 500,
     seed: int = 4242,
-    bits: int = 4,
-    block: int = 64,
     epochs: float = 3.0,
     save_steps: int = 100,
-    tag: str = "p0.6b",
+    tag: str = "multi",
 ) -> str:
+    import random
+
     import yaml
 
     sys.path.insert(0, "/workspace")
@@ -110,25 +130,48 @@ def train_f_sft(
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    blocks = freeze_blocks(model, n_blocks, seed)
-    logging.info("froze %d blocks from %s (seed %d)", len(blocks), model, seed)
-    rows = build_rows(blocks, bits, block, True)
-    logging.info("verified payload rows: %d / %d", len(rows), len(blocks))
+    all_blocks: list[dict] = []
+    for m in models.split(","):
+        m = m.strip()
+        if not m:
+            continue
+        blocks = freeze_blocks(m, blocks_per_model, seed)
+        for b in blocks:
+            b["model"] = m
+        all_blocks.extend(blocks)
+        logging.info("froze %d blocks from %s", len(blocks), m)
+    rng = random.Random(seed)
+    configs = [rng.choice(CONFIG_GRID) for _ in all_blocks]
+    rows = build_rows(all_blocks, configs)
+    logging.info("verified payload rows: %d / %d across %d models", len(rows), len(all_blocks), len(models.split(",")))
 
     msg_path = Path(f"/tmp/f-sft-messages-{tag}.jsonl")
     with msg_path.open("w", encoding="utf-8") as fh:
         for r in rows:
-            fh.write(json.dumps(r) + "\n")
+            fh.write(json.dumps({"messages": r["messages"]}) + "\n")
 
-    recipe = yaml.safe_load(Path("/workspace/examples/sft/kernel/qwen3-4b-kernel-sft.yaml").read_text())
-    recipe["model_name_or_path"] = model
-    recipe["dataset"] = [str(msg_path)]
-    recipe["num_train_epochs"] = epochs
-    recipe["per_device_train_batch_size"] = 4
-    recipe["gradient_accumulation_steps"] = 4
-    recipe["save_steps"] = save_steps
-    recipe["output_dir"] = f"/tmp/halo-ws-f-sft-{tag}"
-    recipe["report_to"] = ["trackio"]
+    recipe = {
+        "model_name_or_path": "Qwen/Qwen3-4B-Instruct-2507",
+        "dataset": [str(msg_path)],
+        "conversation_field": "messages",
+        "use_peft": True, "lora_r": 16, "lora_alpha": 32,
+        "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+        "per_device_train_batch_size": 4,
+        "per_device_eval_batch_size": 1,
+        "num_train_epochs": epochs,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 1.0e-4,
+        "lr_scheduler_type": "cosine",
+        "warmup_steps": 8,
+        "bf16": True,
+        "save_strategy": "steps",
+        "save_steps": save_steps,
+        "logging_steps": 5,
+        "seed": seed,
+        "data_seed": seed,
+        "output_dir": f"/tmp/halo-ws-f-sft-{tag}",
+        "report_to": ["trackio"],
+    }
     recipe_path = Path(f"/tmp/f-sft-{tag}.yaml")
     recipe_path.write_text(yaml.safe_dump(recipe))
 
@@ -142,7 +185,9 @@ def train_f_sft(
     watcher = threading.Thread(target=_watch_checkpoints, args=(recipe["output_dir"], upload_repo, stop), daemon=True)
     watcher.start()
 
-    subprocess.run(["/usr/bin/python3", "scripts/training/sft.py", str(recipe_path)],
+    trainer = _trainer_python()
+    logging.info("trainer python: %s", trainer)
+    subprocess.run([trainer, "scripts/training/sft.py", str(recipe_path)],
                    cwd="/workspace", check=True, env=env)
     stop.set()
     upload_folder(folder_path=recipe["output_dir"], repo_id=upload_repo, repo_type="model",
