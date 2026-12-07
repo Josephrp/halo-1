@@ -212,6 +212,6 @@ def train_f_sft(
                    cwd="/workspace", check=True, env=env)
     stop.set()
     upload_folder(folder_path=recipe["output_dir"], repo_id=upload_repo, repo_type="model",
-                  commit_message=f"F SFT on {len(rows)} verified payload rows ({model}, tag {tag})")
+                  commit_message=f"F SFT on {len(rows)} verified payload rows ({models}, tag {tag})")
     logging.info("uploaded final to %s", upload_repo)
     return upload_repo
