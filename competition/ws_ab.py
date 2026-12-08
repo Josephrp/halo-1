@@ -201,3 +201,79 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------- correctors / match metrics
+
+def payload_match_rate(payload: dict[str, Any], chunk: list[float], bits: int, block: int, pin: bool) -> float:
+    """Fraction of emitted q codes exactly equal to the reference quantizer's codes (pure)."""
+    try:
+        from competition.wsgen import quantize_block_codes
+    except Exception:
+        import numpy as np
+        levels = 2 ** (bits - 1)
+        flat = np.asarray(chunk, dtype=np.float32).reshape(-1)
+        ref_q = []
+        for start in range(0, flat.shape[0], block):
+            c = flat[start : start + block]
+            amax = float(np.max(np.abs(c))) or 1.0
+            q = np.clip(np.round(c / (amax / levels)), -levels, levels - 1)
+            if pin and bits > 2:
+                q = np.where(q <= -levels, -levels + 1, q)
+                q = np.where(q >= levels - 1, levels - 2, q)
+            ref_q.extend(int(v) for v in q)
+        ref = ref_q
+    else:
+        ref, _ = quantize_block_codes(chunk, bits, block, pin)
+        ref = [q for b in ref for q in b]
+    q_all = [q for b in payload.get("blocks", []) for q in b.get("q", [])]
+    if len(q_all) != len(ref):
+        return 0.0
+    return sum(1 for a, b in zip(q_all, ref) if a == b) / len(ref)
+
+
+def payload_correct(payload: dict[str, Any], chunk: list[float], bits: int, block: int = 64) -> dict[str, Any]:
+    """Procedural corrector: clip q to the valid range and recompute the optimal per-block
+    scale (amax/(levels-1)), returning a corrected payload plus the achieved rel err vs the
+    real chunk. Pure; no model involved."""
+    import numpy as np
+    levels = 2 ** (bits - 1)
+    flat = np.asarray(chunk, dtype=np.float64)
+    blocks = payload.get("blocks", [])
+    q_all = [q for b in blocks for q in b.get("q", [])]
+    out_blocks = []
+    qi = 0
+    for start in range(0, len(flat), block):
+        cb = flat[start : start + block]
+        qb = q_all[qi : qi + block]
+        qi += block
+        if not qb:
+            break
+        qb = [min(levels - 1, max(-levels, int(round(q)))) for q in qb]
+        amax = float(np.max(np.abs(cb))) or 1.0
+        scale = amax / (levels - 1)
+        out_blocks.append({"scale": scale, "q": qb})
+    dec = np.array([q * b["scale"] for b in out_blocks for q in b["q"]], dtype=np.float64)
+    n = min(len(dec), len(flat))
+    num = math.sqrt(float(np.sum((dec[:n] - flat[:n]) ** 2)))
+    den = math.sqrt(float(np.sum(flat[:n] ** 2))) or 1.0
+    return {"payload": {"config": payload.get("config", {}), "blocks": out_blocks},
+            "rel_err": num / den, "n_values": n}
+
+
+def emit_prompt_with_scale(chunk: list[float], bits: int, block: int, pin: bool) -> str:
+    """Prompt variant that hands the model the scale (amax/(levels-1)); it only predicts codes."""
+    import numpy as np
+    levels = 2 ** (bits - 1)
+    scales = []
+    flat = np.asarray(chunk, dtype=np.float32)
+    for start in range(0, len(flat), block):
+        amax = float(np.max(np.abs(flat[start : start + block]))) or 1.0
+        scales.append(amax / (levels - 1) if pin else amax / levels)
+    return (
+        "You are a weight-space encoder. Quantize the following 256 float32 values with config "
+        f"bits={bits}, block={block}, pin={pin}. The per-block scales are FIXED: "
+        f"{json.dumps(scales)} (block order). Reply with ONLY a JSON payload "
+        '\'{"config": {...}, "blocks": [{"scale": s, "q": [...]}]}\' using those exact scales, '
+        "covering all 256 values in order.\nVALUES:\n" + json.dumps(chunk)
+    )
