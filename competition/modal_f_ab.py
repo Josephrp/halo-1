@@ -179,13 +179,19 @@ def f_ab(
             text = "\n".join(ds[i]["text"] for i in range(200))
             m = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.bfloat16, device_map="auto")
             t = AutoTokenizer.from_pretrained(model_dir)
-            enc = t(text, return_tensors="pt")
+            ids = t(text, return_tensors="pt").input_ids[0]
+            # chunked: one forward over the whole slice OOMs (logits are seq_len x vocab on a 22 GiB L4)
+            total, ntok = 0.0, 0
             with torch.no_grad():
-                enc = {k: v.to(m.device) for k, v in enc.items()}
-                loss = m(**enc, labels=enc["input_ids"]).loss  # loss is None without labels
+                for i in range(0, max(len(ids) - 1, 1), 2048):
+                    chunk = ids[i : i + 2049].unsqueeze(0).to(m.device)
+                    loss = m(input_ids=chunk, labels=chunk).loss  # loss is None without labels
+                    total += float(loss) * (chunk.shape[1] - 1)
+                    ntok += chunk.shape[1] - 1
+                    del chunk, loss
             del m
             torch.cuda.empty_cache()
-            return float(loss)
+            return total / max(ntok, 1)
 
         demo["ppl_original"] = ppl(snap)
         demo["ppl_demo"] = ppl(str(out_dir))
