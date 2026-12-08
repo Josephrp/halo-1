@@ -181,7 +181,8 @@ def f_ab(
             t = AutoTokenizer.from_pretrained(model_dir)
             enc = t(text, return_tensors="pt")
             with torch.no_grad():
-                loss = m(**{k: v.to(m.device) for k, v in enc.items()}).loss
+                enc = {k: v.to(m.device) for k, v in enc.items()}
+                loss = m(**enc, labels=enc["input_ids"]).loss  # loss is None without labels
             del m
             torch.cuda.empty_cache()
             return float(loss)
