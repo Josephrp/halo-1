@@ -175,7 +175,7 @@ def f_ab(
         # ppl on a seeded WikiText-2 slice, original vs assembled demo checkpoint
         def ppl(model_dir):
             from datasets import load_dataset
-            ds = load_dataset("wikitext", "wikitext-2-raw-v1", split="test")
+            ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")  # bare "wikitext" 307-redirects and hf:// URI parsing rejects the namespace-less id
             text = "\n".join(ds[i]["text"] for i in range(200))
             m = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.bfloat16, device_map="auto")
             t = AutoTokenizer.from_pretrained(model_dir)
