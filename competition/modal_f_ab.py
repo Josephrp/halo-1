@@ -1,6 +1,6 @@
 """Track 2 F A/B + combined demo on one Modal L4.
 
-1. Freezes held-out blocks from a real model (default Qwen/Qwen3-0.6B, holdout seed 9917 —
+1. Freezes held-out blocks from a real model (default Qwen/Qwen3-4B-Instruct-2507 (the F adapter's base; the 0.6B crashed adapter loading), holdout seed 9917 —
    disjoint from the training seed 4242).
 2. For each arm (base, adapter): generates a quantized payload per block greedily, then
    scores with the procedural payload_decode semantics: valid-payload rate, rel err, bytes.
@@ -24,7 +24,7 @@ from pathlib import Path
 import modal
 from huggingface_hub import HfApi, upload_file, upload_folder
 
-MODEL = "Qwen/Qwen3-0.6B"
+MODEL = "Qwen/Qwen3-4B-Instruct-2507"  # the F adapter was trained on the 4B; loading it onto the 0.6B crashes with LoRA shape mismatch
 HOLDOUT_SEED = 9917  # disjoint from F training seed 4242
 OUT_DATASET = "Tonic/halo-ws-f-ab"
 OUT_MODEL = "Tonic/halo-ws-f-demo"
