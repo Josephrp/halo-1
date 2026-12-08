@@ -91,7 +91,21 @@ def gen(tag: str = "v2", samples: int = 8, provider: str = "nebius",
         return "".join(json.dumps(r, sort_keys=True) + "\n" for r in rs)
 
     teacher_rows: list[dict] = []
+    done_cases: set[str] = set()
+    try:  # resume: reload partial progress uploaded by a previous (timed-out) run
+        from huggingface_hub import hf_hub_download
+        p = hf_hub_download(OUT_DATASET, "teacher_partial.jsonl", repo_type="dataset")
+        for line in Path(p).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                tr = json.loads(line)
+                teacher_rows.append(tr)
+                done_cases.add(tr["case"])
+        logging.info("resumed %d rows over %d cases from teacher_partial.jsonl", len(teacher_rows), len(done_cases))
+    except Exception as e:
+        logging.info("no partial progress to resume (%s)", e)
     for i, row in enumerate(rows):
+        if row["case"] in done_cases:
+            continue
         case_dir = data / row["case"]
         family = row["case"].rsplit("_", 1)[0]
         for _ in range(samples):
@@ -122,9 +136,6 @@ def gen(tag: str = "v2", samples: int = 8, provider: str = "nebius",
                 logging.info("uploaded partial teacher rows: %d", len(teacher_rows))
             except Exception as e:
                 logging.warning("partial upload failed: %s", e)
-
-    def dump(rs):
-        return "".join(json.dumps(r, sort_keys=True) + "\n" for r in rs)
 
     sft = verified_sft_rows(teacher_rows)
     cal = calibration_stats(teacher_rows)
