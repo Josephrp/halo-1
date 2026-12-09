@@ -59,6 +59,10 @@ def fleet_sandboxes(d):
     return [s for s in d.v0.list() if (s.labels or {}).get("fleet") == FLEET_LABEL]
 
 
+WAVE3 = [
+    {"name": "demo-v1", "cmd": "python -m competition.daytona_demo --out Tonic/halo-demo-v1"},
+]
+
 WAVE2 = [
     {"name": "mat-v2",        "cmd": "python -m competition.daytona_materialize materialize --tag v2_final --out Tonic/halo-ws-f-materialized-v2"},
     {"name": "merge-w-fast",  "cmd": "python -m competition.daytona_materialize merge --tag fast --adapter Tonic/halo-kernel-w-sft-fast --subfolder checkpoint-596 --out Tonic/halo-kernel-w-sft-fast-merged"},
@@ -120,6 +124,11 @@ def wave2():
     launch_jobs(d, WAVE2)
 
 
+def wave3():
+    d = client()
+    launch_jobs(d, WAVE3)
+
+
 def status():
     d = client()
     for s in fleet_sandboxes(d):
@@ -146,4 +155,4 @@ def cleanup():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"launch": launch, "wave2": wave2, "status": status, "cleanup": cleanup}[cmd]()
+    {"launch": launch, "wave2": wave2, "wave3": wave3, "status": status, "cleanup": cleanup}[cmd]()
