@@ -1,0 +1,5 @@
+{
+  "environment_id": "env_YOUR_ENVIRONMENT_ID",
+  "region": "us",
+  "checklist": ["pol_...", "pol_...", "pol_...", "pol_...", "pol_..."]
+}

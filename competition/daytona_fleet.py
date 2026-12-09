@@ -63,6 +63,21 @@ WAVE3 = [
     {"name": "demo-v1", "cmd": "python -m competition.daytona_demo --out Tonic/halo-demo-v1"},
 ]
 
+# Wave 4: full-scale parallel model building + head-to-head evals (wall-time optimized).
+# fabx: F emits payloads for 96 fresh blocks per shard (3 shards, disjoint seeds).
+# mat-x: materialize the UNION of all emitted blocks into a fuller model + ppl head-to-head.
+# merge-w-v2: wait for W v2 SFT, merge into a full model.
+# h2h jobs: serve merged full models, score accuracy (pass@1) + speed (geom speedup) vs ancestor.
+WAVE4 = [
+    {"name": "fabx-a", "cmd": "python -m competition.daytona_jobs fab --tag x_a --subfolder checkpoint-1012 --n-blocks 96 --seed 64122"},
+    {"name": "fabx-b", "cmd": "python -m competition.daytona_jobs fab --tag x_b --subfolder checkpoint-1012 --n-blocks 96 --seed 90417"},
+    {"name": "fabx-c", "cmd": "python -m competition.daytona_jobs fab --tag x_c --subfolder checkpoint-1012 --n-blocks 96 --seed 11893"},
+    {"name": "mat-x",  "cmd": "python -m competition.daytona_materialize materialize --tag x --emitted ab_f_v2_final_emitted.jsonl,ab_f_x_a_emitted.jsonl,ab_f_x_b_emitted.jsonl,ab_f_x_c_emitted.jsonl,ab_f_final_emitted.jsonl --out Tonic/halo-ws-f-materialized-x"},
+    {"name": "merge-w-v2", "cmd": "python -m competition.daytona_materialize merge --tag v2 --adapter Tonic/halo-kernel-w-sft-v2 --subfolder final --out Tonic/halo-kernel-w-sft-v2-merged --wait-minutes 480"},
+    {"name": "h2h-w-fast", "cmd": "python -m competition.daytona_eval_h2h --model Tonic/halo-kernel-w-sft-fast-merged --label w-fast-merged --wait-minutes 240"},
+    {"name": "h2h-w-v2",   "cmd": "python -m competition.daytona_eval_h2h --model Tonic/halo-kernel-w-sft-v2-merged --label w-v2-merged --wait-minutes 600"},
+]
+
 WAVE2 = [
     {"name": "mat-v2",        "cmd": "python -m competition.daytona_materialize materialize --tag v2_final --out Tonic/halo-ws-f-materialized-v2"},
     {"name": "merge-w-fast",  "cmd": "python -m competition.daytona_materialize merge --tag fast --adapter Tonic/halo-kernel-w-sft-fast --subfolder checkpoint-596 --out Tonic/halo-kernel-w-sft-fast-merged"},
@@ -129,6 +144,11 @@ def wave3():
     launch_jobs(d, WAVE3)
 
 
+def wave4():
+    d = client()
+    launch_jobs(d, WAVE4)
+
+
 def status():
     d = client()
     for s in fleet_sandboxes(d):
@@ -155,4 +175,4 @@ def cleanup():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"launch": launch, "wave2": wave2, "wave3": wave3, "status": status, "cleanup": cleanup}[cmd]()
+    {"launch": launch, "wave2": wave2, "wave3": wave3, "wave4": wave4, "status": status, "cleanup": cleanup}[cmd]()

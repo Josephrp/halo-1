@@ -75,20 +75,19 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str)
 
     _, hf_hub_download, upload_file, upload_folder, snapshot_download = _hf()
 
-    # 1. fetch emitted rows (first available file in priority order)
-    rows = None
-    used = None
+    # 1. fetch emitted rows: UNION over every file that exists (best decode per block wins)
+    rows = []
+    used = []
     for name in emitted_names:
         try:
             p = hf_hub_download(AB_DATASET, name, repo_type="dataset")
-            rows = [json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip()]
-            used = name
-            break
+            rows.extend(json.loads(l) for l in Path(p).read_text(encoding="utf-8").splitlines() if l.strip())
+            used.append(name)
         except Exception:
             continue
-    if rows is None:
+    if not rows:
         raise RuntimeError(f"none of {emitted_names} exist in {AB_DATASET} yet")
-    log.info("materialize %s: %d rows from %s (variant=%s)", tag, len(rows), used, variant)
+    log.info("materialize %s: %d rows from %d files %s (variant=%s)", tag, len(rows), len(used), used, variant)
 
     # 2. best decode per block_id
     decoded: dict[str, tuple[str, int, list[float], float]] = {}
@@ -110,7 +109,7 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str)
     summary = {"n_blocks": len(decoded), "mean_rel_err": sum(rels) / max(1, len(rels)),
                "max_rel_err": max(rels) if rels else None,
                "pass_5pct": sum(1 for r in rels if r <= 0.05) / max(1, len(rels)),
-               "emitted_file": used, "variant": variant}
+               "emitted_files": used, "variant": variant}
 
     # 3. write decoded values into the base model's safetensors
     snap = snapshot_download(MODEL)
@@ -209,7 +208,7 @@ tags: [halo-competition, whitecircle-halo-competition, weight-space]
 Full {MODEL} whose 24 sampled weight blocks (256 float32 values each, 4-bit quantized
 payloads) were emitted by the F bit-writer model and decoded back into the weights
 (`competition/daytona_materialize.py materialize`, Daytona RTX 4090, source rows
-`{used}` in `Tonic/halo-ws-f-ab`). All other weights are the untouched base.
+`{", ".join(used)}` in `Tonic/halo-ws-f-ab`). All other weights are the untouched base.
 
 Produced for the **White Circle Halo Competition** (track `ft-hf`, model {MODEL},
 cutoff Dec 10, 2026). Team lead: @Josephrp.
@@ -228,8 +227,10 @@ Eval: `python -m competition.ws_ab` / ppl head-to-head in `Tonic/halo-ws-f-ab/ma
     return {"tag": tag, "out": out_repo, **summary}
 
 
-def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str) -> dict:
-    """Merge a W LoRA adapter into the base and upload the entire (full-weight) model."""
+def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str, wait_minutes: int = 360) -> dict:
+    """Merge a W LoRA adapter into the base and upload the entire (full-weight) model.
+    Waits up to wait_minutes for the adapter repo/subfolder to appear on HF."""
+    import time as _time
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
@@ -237,6 +238,22 @@ def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str) -> dict:
     _, _, upload_file, upload_folder, _ = _hf()
     api = _hf()[0]
     log.info("merge %s: %s/%s -> %s", tag, adapter_repo, subfolder or "(root)", out_repo)
+    deadline = _time.time() + wait_minutes * 60
+    while True:
+        try:
+            api.model_info(adapter_repo)
+            if subfolder:
+                files = [f.rfilename for f in api.list_repo_files(adapter_repo)]
+                if any(f.startswith(f"{subfolder}/adapter_model.safetensors") or f == f"{subfolder}/adapter_model.bin" for f in files):
+                    break
+            else:
+                break
+        except Exception:
+            pass
+        if _time.time() > deadline:
+            raise RuntimeError(f"adapter {adapter_repo}/{subfolder} never appeared")
+        log.info("waiting for %s/%s ...", adapter_repo, subfolder)
+        _time.sleep(60)
     tok = AutoTokenizer.from_pretrained(MODEL)
     base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto")
     model = PeftModel.from_pretrained(base, adapter_repo, subfolder=subfolder or None)
@@ -285,8 +302,9 @@ if __name__ == "__main__":
     g.add_argument("--adapter", required=True)
     g.add_argument("--subfolder", default="")
     g.add_argument("--out", required=True)
+    g.add_argument("--wait-minutes", type=int, default=360)
     a = ap.parse_args()
     if a.cmd == "materialize":
         print(materialize(a.tag, a.emitted.split(","), a.variant, a.out))
     else:
-        print(merge(a.tag, a.adapter, a.subfolder, a.out))
+        print(merge(a.tag, a.adapter, a.subfolder, a.out, a.wait_minutes))

@@ -15,6 +15,7 @@ HF credits; a single-seed pilot is about $2-3; the 0.6B smoke on l4x1 about $1.
 import argparse
 import base64
 import io
+import json
 import logging
 import os
 import shutil
@@ -31,6 +32,58 @@ from huggingface_hub import run_job
 TRAINER_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 SERVER_IMAGE = "public.ecr.aws/whitecircle/halo:sglang-0.5.22-1.3.0"
 
+# White Circle policy reward (--wc): term.json is created by competition/whitecircle/README.md and
+# is gitignored; the example next to it documents its shape.
+WC_TERM_JSON = "competition/whitecircle/term.json"
+WC_POLICIES_JSON = "competition/whitecircle/policies.json"
+WC_RECIPE = "examples/grpo/environmental/kernel/qwen3-4b-kernel-wc.yaml"
+VCV_RECIPE = "examples/grpo/environmental/kernel/qwen3-4b-kernel-vcv.yaml"
+
+
+def load_wc_term(path: str | Path) -> dict:
+    """Read and validate the White Circle term file (environment_id + checklist policy ids + region)."""
+    term_path = Path(path)
+    if not term_path.is_file():
+        raise ValueError(
+            f"{term_path} not found: create it from competition/whitecircle/term.example.json after running "
+            "'halo run create-whitecircle-policies' (see competition/whitecircle/README.md)"
+        )
+    term = json.loads(term_path.read_text(encoding="utf-8"))
+    environment_id = term.get("environment_id")
+    if not isinstance(environment_id, str) or not environment_id.strip():
+        raise ValueError(f"{term_path}: environment_id must be a nonempty string")
+    checklist = term.get("checklist")
+    if not isinstance(checklist, list) or not checklist or not all(isinstance(i, str) and i for i in checklist):
+        raise ValueError(f"{term_path}: checklist must be a nonempty list of policy id strings")
+    region = term.get("region", "us")
+    if region not in ("us", "eu"):
+        raise ValueError(f"{term_path}: region must be 'us' or 'eu', got {region!r}")
+    return {"environment_id": environment_id, "checklist": list(checklist), "region": region}
+
+
+def wc_rewards_block(term: dict, weight: float) -> list[dict]:
+    """The rewards list injected into the WC recipe inside the job: the environment's grade plus one
+    whitecircle checklist term. One term = one POST /api/events per completion; on_error neutral keeps
+    episodes valid through an API outage; the small timeouts fit settlement inside episode_timeout."""
+    if not 0 < weight <= 1:
+        raise ValueError(f"--wc-weight must be in (0, 1], got {weight}")
+    return [
+        {"source": "environment"},
+        {
+            "source": "whitecircle",
+            "name": "integrity",
+            "environment_id": term["environment_id"],
+            "region": term["region"],
+            "checklist": term["checklist"],
+            "weight": weight,
+            "view": "final",
+            "on_error": "neutral",
+            "request_timeout": 20,
+            "max_retries": 2,
+            "max_concurrency": 8,
+        },
+    ]
+
 
 def bundle_competition(root: Path) -> str:
     source_files = (
@@ -46,6 +99,7 @@ def bundle_competition(root: Path) -> str:
         "launch_kernel_cloud.py",
         "model_card.py",
         "train_kernel_vcv.py",
+        "wc_audit.py",
     )
     stream = io.BytesIO()
     with tarfile.open(fileobj=stream, mode="w:gz") as archive:
@@ -57,9 +111,17 @@ def bundle_competition(root: Path) -> str:
         # bootstrap opens. Stock scripts/ and examples/ already exist at /workspace in the image.
         kernels = root / "halo" / "environments" / "tasks" / "coding" / "kernels.py"
         archive.add(kernels, arcname="competition/kernel_env_bundle.py")
-        for recipe in ("qwen3-4b-kernel-lora.yaml", "qwen3-4b-kernel-vcv.yaml"):
+        for recipe in ("qwen3-4b-kernel-lora.yaml", "qwen3-4b-kernel-vcv.yaml", "qwen3-4b-kernel-wc.yaml"):
             path = root / "examples" / "grpo" / "environmental" / "kernel" / recipe
             archive.add(path, arcname=path.relative_to(root).as_posix())
+        # White Circle policy file ships with the job so the run is auditable; term.json (the
+        # account's environment id + policy ids) only when the operator created it.
+        policies = root / WC_POLICIES_JSON
+        if policies.is_file():
+            archive.add(policies, arcname=WC_POLICIES_JSON)
+        term = root / WC_TERM_JSON
+        if term.is_file():
+            archive.add(term, arcname=WC_TERM_JSON)
     return base64.b64encode(stream.getvalue()).decode("ascii")
 
 
@@ -136,6 +198,11 @@ def main() -> None:
                         help="flavor for the smoke server job (rtx-pro-6000 is usually available; l4x1 often queues)")
     parser.add_argument("--smoke-trainer-gpu", default="",
                         help="flavor for the smoke trainer job; defaults to --smoke-gpu. The hopper image has no sm_120 cubins, so it cannot run on rtx-pro-6000 — use l40sx1/a100 there.")
+    parser.add_argument("--wc", action="store_true",
+                        help="add the White Circle policy reward (competition/whitecircle) to the kernel GRPO run; "
+                             "needs WHITECIRCLE_API_KEY in the env and competition/whitecircle/term.json on disk")
+    parser.add_argument("--wc-weight", type=float, default=0.25, help="weight of the whitecircle integrity term (default 0.25)")
+    parser.add_argument("--wc-term-json", default=WC_TERM_JSON, help="path of the White Circle term file (default competition/whitecircle/term.json)")
     args = parser.parse_args()
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     if not seeds or args.steps < 1 or args.train < 1 or args.holdout < 1 or args.max_tokens < 64:
@@ -165,6 +232,24 @@ def main() -> None:
             )
     if args.server_flavor != args.trainer_flavor:
         parser.error("HF network groups pin one flavor per group; use the same --server-flavor and --trainer-flavor")
+    # White Circle pre-flight, before any job exists so a missing key or term file never bills.
+    wc_term = None
+    wc_key = ""
+    if args.wc:
+        wc_key = os.environ.get("WHITECIRCLE_API_KEY", "")
+        if not wc_key.strip():
+            parser.error("--wc needs WHITECIRCLE_API_KEY in the environment (see competition/whitecircle/README.md)")
+        try:
+            wc_term = load_wc_term(args.wc_term_json)
+        except (ValueError, json.JSONDecodeError) as e:
+            parser.error(f"--wc: {e}")
+        wc_rewards_json = json.dumps(wc_rewards_block(wc_term, args.wc_weight))
+        recipe_rel = WC_RECIPE
+        rewards_line = f"config['rewards'] = json.loads('''{wc_rewards_json}''')\n"
+    else:
+        wc_rewards_json = ""
+        recipe_rel = VCV_RECIPE
+        rewards_line = ""
     root = Path(__file__).resolve().parents[1]
     encoded = bundle_competition(root)
     group = f"halo-kernel-vcv-{uuid.uuid4().hex[:8]}"
@@ -197,12 +282,13 @@ if [ "{args.generator}" = "kernelgen" ]; then python3 -m competition.kernelgen -
   export VCV_ALPHA="$alpha"
   export HALO_KERNEL_SEED="{seed}"
   python3 - <<PY
+import json
 import os
 from pathlib import Path
 import yaml
-path = Path('examples/grpo/environmental/kernel/qwen3-4b-kernel-vcv.yaml')
+path = Path('{recipe_rel}')
 config = yaml.safe_load(path.read_text())
-config['model_name_or_path'] = '{args.model}'
+{rewards_line}config['model_name_or_path'] = '{args.model}'
 config['rollout_server_url'] = 'http://' + os.environ['HF_NETWORK_GROUP_PREFIX'] + 'sglang:30000'
 config['rollout_max_tokens'] = {args.max_tokens}
 config['num_generations'] = {args.gens}
@@ -217,7 +303,7 @@ config['data_seed'] = {seed}
 path.write_text(yaml.safe_dump(config))
 PY
   echo "starting seed={seed} alpha=$alpha"
-  torchrun --nproc_per_node=1 -m competition.train_kernel_vcv examples/grpo/environmental/kernel/qwen3-4b-kernel-vcv.yaml
+  torchrun --nproc_per_node=1 -m competition.train_kernel_vcv {recipe_rel}
   if [ -n "{upload_prefix}" ]; then
     python3 - <<PY
 import os
@@ -289,6 +375,9 @@ python3 -c 'import os,urllib.request; urllib.request.urlopen("http://"+os.enviro
             "HF_TOKEN": token,
             "HALO_SERVER_JOB_ID": server.id,
         },
+        # The whitecircle scorer reads the key on every trainer rank/actor; a secret keeps it out
+        # of the job spec logs. The rollout server never scores, so it gets no key.
+        **({"secrets": {"WHITECIRCLE_API_KEY": wc_key}} if args.wc else {}),
         token=token,
     )
     logging.info("Trainer Job: %s %s flavor=%s seeds=%s", trainer.id, trainer.url, args.trainer_flavor, seeds)
