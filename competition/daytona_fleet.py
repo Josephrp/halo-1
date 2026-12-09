@@ -164,7 +164,18 @@ for _name, _base in MM:
 
 def wave5():
     d = client()
-    launch_jobs(d, WAVE5)
+    launch_jobs(d, WAVE5)
+
+# Wave 6: eval every produced model head-to-head vs its ancestor base.
+WAVE6 = [
+    {"name": f"eval-{_n}", "cmd": f"python -m competition.daytona_eval_all --name {_n} --base {_b} --w-adapter Tonic/halo-kernel-w-sft-{_n} --f-adapter Tonic/halo-ws-f-sft-{_n} --wait-minutes 600"}
+    for _n, _b in MM
+]
+
+def wave6():
+    d = client()
+    launch_jobs(d, WAVE6)
+
 
 
 def status():
@@ -193,4 +204,4 @@ def cleanup():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"launch": launch, "wave2": wave2, "wave3": wave3, "wave4": wave4, "wave5": wave5, "status": status, "cleanup": cleanup}[cmd]()
+    {"launch": launch, "wave2": wave2, "wave3": wave3, "wave4": wave4, "wave5": wave5, "wave6": wave6, "status": status, "cleanup": cleanup}[cmd]()
