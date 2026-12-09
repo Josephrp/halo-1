@@ -44,27 +44,15 @@ def client():
     return Daytona()
 
 
-def ensure_snapshot(d):
-    from daytona.v0 import CreateSnapshotParams
-    from daytona.v0.common.image import Image
-    from daytona.v0.common.sandbox import Resources, GpuType
+def active_snapshot(d):
+    """Return the snapshot if it is ACTIVE, else None. The Halo image is 26.5GB, over the
+    20GB snapshot limit, so we normally boot sandboxes from the image directly."""
     listing = d.v0.snapshot.list()
     snaps = listing.items if hasattr(listing, "items") else list(listing)
     for s in snaps:
-        if getattr(s, "name", None) == SNAPSHOT_NAME:
-            log.info("snapshot %s exists (%s)", SNAPSHOT_NAME, getattr(s, "state", "?"))
+        if getattr(s, "name", None) == SNAPSHOT_NAME and "ACTIVE" in str(getattr(s, "state", "")):
             return s
-    log.info("building snapshot %s from %s (one-time, may take 10-20 min)", SNAPSHOT_NAME, HALO_IMAGE)
-    params = CreateSnapshotParams(
-        name=SNAPSHOT_NAME,
-        image=Image.base(HALO_IMAGE),
-        resources=Resources(cpu=8, memory=32, disk=100, gpu=1,
-                            gpu_type=GpuType.RTX_4090),
-        region_id=REGION,
-    )
-    snap = d.v0.snapshot.create(params) if hasattr(d.v0.snapshot, "create") else None
-    log.info("snapshot create returned: %s", snap)
-    return snap
+    return None
 
 
 def fleet_sandboxes(d):
@@ -78,19 +66,28 @@ WAVE2 = [
 
 
 def launch_jobs(d, jobs):
-    from daytona.v0 import CreateSandboxFromSnapshotParams
+    from daytona.v0 import CreateSandboxFromSnapshotParams, CreateSandboxFromImageParams
+    from daytona.v0.common.sandbox import Resources, GpuType
     env = {k: os.environ[k] for k in ("HF_TOKEN", "NEBIUS_API_KEY", "OPENROUTER_API_KEY") if os.environ.get(k)}
     comp = Path(__file__).parent
+    snap = active_snapshot(d)
     existing = { (s.labels or {}).get("job"): s for s in fleet_sandboxes(d) }
     for job in jobs:
         if job["name"] in existing:
             log.info("job %s already has sandbox %s", job["name"], existing[job["name"]].id[:8])
             continue
-        params = CreateSandboxFromSnapshotParams(
-            snapshot=SNAPSHOT_NAME, target=REGION, env_vars=env,
-            labels={"fleet": FLEET_LABEL, "job": job["name"]},
-            auto_delete_interval=0, ttl_minutes=720,
-        )
+        common = dict(target=REGION, env_vars=env,
+                      labels={"fleet": FLEET_LABEL, "job": job["name"]},
+                      auto_delete_interval=0, ttl_minutes=720)
+        if snap is not None:
+            params = CreateSandboxFromSnapshotParams(snapshot=SNAPSHOT_NAME, **common)
+        else:
+            log.info("no ACTIVE snapshot (%s is 26.5GB > 20GB limit); booting from image %s directly",
+                     SNAPSHOT_NAME, HALO_IMAGE)
+            params = CreateSandboxFromImageParams(
+                image=HALO_IMAGE,
+                resources=Resources(cpu=8, memory=32, disk=100, gpu=1, gpu_type=GpuType.RTX_4090),
+                **common)
         sb = d.v0.create(params)
         log.info("created sandbox %s for %s", sb.id[:8], job["name"])
         sb.wait_for_sandbox_start()
@@ -115,13 +112,11 @@ def launch_jobs(d, jobs):
 
 def launch():
     d = client()
-    ensure_snapshot(d)
     launch_jobs(d, JOBS)
 
 
 def wave2():
     d = client()
-    ensure_snapshot(d)
     launch_jobs(d, WAVE2)
 
 
