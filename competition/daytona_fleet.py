@@ -71,14 +71,18 @@ def fleet_sandboxes(d):
     return [s for s in d.v0.list() if (s.labels or {}).get("fleet") == FLEET_LABEL]
 
 
-def launch():
+WAVE2 = [
+    {"name": "mat-v2",        "cmd": "python -m competition.daytona_materialize materialize --tag v2_final --out Tonic/halo-ws-f-materialized-v2"},
+    {"name": "merge-w-fast",  "cmd": "python -m competition.daytona_materialize merge --tag fast --adapter Tonic/halo-kernel-w-sft-fast --subfolder checkpoint-596 --out Tonic/halo-kernel-w-sft-fast-merged"},
+]
+
+
+def launch_jobs(d, jobs):
     from daytona.v0 import CreateSandboxFromSnapshotParams
-    d = client()
-    ensure_snapshot(d)
     env = {k: os.environ[k] for k in ("HF_TOKEN", "NEBIUS_API_KEY", "OPENROUTER_API_KEY") if os.environ.get(k)}
     comp = Path(__file__).parent
     existing = { (s.labels or {}).get("job"): s for s in fleet_sandboxes(d) }
-    for job in JOBS:
+    for job in jobs:
         if job["name"] in existing:
             log.info("job %s already has sandbox %s", job["name"], existing[job["name"]].id[:8])
             continue
@@ -109,6 +113,18 @@ def launch():
         log.info("started job %s (cmd %s) on %s", job["name"], getattr(cmd, "cmd_id", "?"), sb.id[:8])
 
 
+def launch():
+    d = client()
+    ensure_snapshot(d)
+    launch_jobs(d, JOBS)
+
+
+def wave2():
+    d = client()
+    ensure_snapshot(d)
+    launch_jobs(d, WAVE2)
+
+
 def status():
     d = client()
     for s in fleet_sandboxes(d):
@@ -135,4 +151,4 @@ def cleanup():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"launch": launch, "status": status, "cleanup": cleanup}[cmd]()
+    {"launch": launch, "wave2": wave2, "status": status, "cleanup": cleanup}[cmd]()
