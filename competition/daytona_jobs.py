@@ -168,6 +168,25 @@ def wsft(data_repo: str, data_file: str, out_repo: str, tag: str, epochs: float 
     trainer = Trainer(model=model, args=args, train_dataset=ds, data_collator=DataCollatorForSeq2Seq(tok, padding=True))
     trainer.train()
     trainer.save_model(f"/tmp/wsft-{tag}/final")
+    readme = f"""---
+base_model: {MODEL}
+library_name: peft
+license: apache-2.0
+tags: [halo-competition, whitecircle-halo-competition, kernel-sft]
+---
+
+# halo-kernel-w-sft-v2 (W v2 arm)
+
+LoRA SFT of {MODEL} on the verified trajectories in `Tonic/halo-kernel-traj-v2`
+(sft.jsonl, 1955 rows, teacher-generated and procedurally verified), trained with
+Halo on Daytona RTX 4090 (rank 64, 2 epochs, lr 1e-4, seed default).
+
+Produced for the **White Circle Halo Competition** (track `ft-hf`, model
+{MODEL}, cutoff Dec 10, 2026). Team lead: @Josephrp.
+Base model license (Apache-2.0 for Qwen3-4B-Instruct-2507) applies to the base weights.
+Eval: `python -m competition.eval_kernel_api --adapter {out_repo} --holdout 4 --seed 64122`.
+"""
+    Path(f"/tmp/wsft-{tag}/README.md").write_text(readme, encoding="utf-8")
     HfApi().create_repo(out_repo, exist_ok=True, private=False)
     upload_folder(repo_id=out_repo, folder_path=f"/tmp/wsft-{tag}", commit_message=f"W v2 SFT {tag} ({len(rows)} rows)")
     logging.info("uploaded to %s", out_repo)

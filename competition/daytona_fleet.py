@@ -48,7 +48,8 @@ def ensure_snapshot(d):
     from daytona.v0 import CreateSnapshotParams
     from daytona.v0.common.image import Image
     from daytona.v0.common.sandbox import Resources, GpuType
-    snaps = list(d.v0.snapshot.list()) if hasattr(d.v0.snapshot, "list") else []
+    listing = d.v0.snapshot.list()
+    snaps = listing.items if hasattr(listing, "items") else list(listing)
     for s in snaps:
         if getattr(s, "name", None) == SNAPSHOT_NAME:
             log.info("snapshot %s exists (%s)", SNAPSHOT_NAME, getattr(s, "state", "?"))
@@ -58,7 +59,7 @@ def ensure_snapshot(d):
         name=SNAPSHOT_NAME,
         image=Image.base(HALO_IMAGE),
         resources=Resources(cpu=8, memory=32, disk=100, gpu=1,
-                            gpu_type=[GpuType[t] for t in GPU_TYPES]),
+                            gpu_type=GpuType.RTX_4090),
         region_id=REGION,
     )
     snap = d.v0.snapshot.create(params) if hasattr(d.v0.snapshot, "create") else None
