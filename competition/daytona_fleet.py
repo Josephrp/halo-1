@@ -1,0 +1,137 @@
+"""Daytona fleet driver: runs the outstanding Halo experiments as a parallel fleet of
+GPU sandboxes booted from a snapshot of the Halo image, with resume-on-failure.
+
+Run locally from halo-private root:
+  set -a; . ../scratchpad-ref/daytona.env; . ../scratchpad-ref/hf.env; set +a
+  python competition/daytona_fleet.py launch   # build snapshot if needed, create fleet, run
+  python competition/daytona_fleet.py status   # poll
+  python competition/daytona_fleet.py cleanup  # delete all fleet sandboxes
+
+Fleet (wall-time optimized, each job on its own GPU):
+  fab base / ckpt300 / ckpt600 / final  -> Tonic/halo-ws-f-ab/ab_f_v2_*.json
+  wsft v2                               -> Tonic/halo-kernel-w-sft-v2
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+
+SNAPSHOT_NAME = "halo-ft-fleet"
+HALO_IMAGE = "public.ecr.aws/whitecircle/halo:blackwell-1.3.0"
+REGION = "eu"
+GPU_TYPES = ["RTX_4090", "RTX_5090", "L40S"]
+FLEET_LABEL = "halo-fleet"
+
+JOBS = [
+    {"name": "fab-base",    "cmd": "python -m competition.daytona_jobs fab --tag v2_base --subfolder ''"},
+    {"name": "fab-ckpt300", "cmd": "python -m competition.daytona_jobs fab --tag v2_ckpt300 --subfolder checkpoint-300"},
+    {"name": "fab-ckpt600", "cmd": "python -m competition.daytona_jobs fab --tag v2_ckpt600 --subfolder checkpoint-600"},
+    {"name": "fab-final",   "cmd": "python -m competition.daytona_jobs fab --tag v2_final --subfolder checkpoint-1012"},
+    {"name": "wsft-v2",     "cmd": "python -m competition.daytona_jobs wsft --tag v2"},
+]
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+log = logging.getLogger("fleet")
+
+
+def client():
+    from daytona import Daytona
+    return Daytona()
+
+
+def ensure_snapshot(d):
+    from daytona.v0 import CreateSnapshotParams
+    from daytona.v0.common.image import Image
+    from daytona.v0.common.sandbox import Resources, GpuType
+    snaps = list(d.v0.snapshot.list()) if hasattr(d.v0.snapshot, "list") else []
+    for s in snaps:
+        if getattr(s, "name", None) == SNAPSHOT_NAME:
+            log.info("snapshot %s exists (%s)", SNAPSHOT_NAME, getattr(s, "state", "?"))
+            return s
+    log.info("building snapshot %s from %s (one-time, may take 10-20 min)", SNAPSHOT_NAME, HALO_IMAGE)
+    params = CreateSnapshotParams(
+        name=SNAPSHOT_NAME,
+        image=Image.base(HALO_IMAGE),
+        resources=Resources(cpu=8, memory=32, disk=100, gpu=1,
+                            gpu_type=[GpuType[t] for t in GPU_TYPES]),
+        region_id=REGION,
+    )
+    snap = d.v0.snapshot.create(params) if hasattr(d.v0.snapshot, "create") else None
+    log.info("snapshot create returned: %s", snap)
+    return snap
+
+
+def fleet_sandboxes(d):
+    return [s for s in d.v0.list() if (s.labels or {}).get("fleet") == FLEET_LABEL]
+
+
+def launch():
+    from daytona.v0 import CreateSandboxFromSnapshotParams
+    d = client()
+    ensure_snapshot(d)
+    env = {k: os.environ[k] for k in ("HF_TOKEN", "NEBIUS_API_KEY", "OPENROUTER_API_KEY") if os.environ.get(k)}
+    comp = Path(__file__).parent
+    existing = { (s.labels or {}).get("job"): s for s in fleet_sandboxes(d) }
+    for job in JOBS:
+        if job["name"] in existing:
+            log.info("job %s already has sandbox %s", job["name"], existing[job["name"]].id[:8])
+            continue
+        params = CreateSandboxFromSnapshotParams(
+            snapshot=SNAPSHOT_NAME, target=REGION, env_vars=env,
+            labels={"fleet": FLEET_LABEL, "job": job["name"]},
+            auto_delete_interval=0, ttl_minutes=720,
+        )
+        sb = d.v0.create(params)
+        log.info("created sandbox %s for %s", sb.id[:8], job["name"])
+        sb.wait_for_sandbox_start()
+        # upload competition/ package (small, ~1MB)
+        for f in comp.rglob("*"):
+            if f.is_file() and "__pycache__" not in f.parts:
+                sb.fs.upload_file(str(f), f"/workspace/competition/{f.relative_to(comp)}")
+        log.info("uploaded code to %s", sb.id[:8])
+        from daytona.v0 import SessionExecuteRequest
+        sid = f"job-{job['name']}"
+        try:
+            sb.process.create_session(sid)
+        except Exception:
+            pass
+        req = SessionExecuteRequest(
+            command=f"cd /workspace && export PYTHONIOENCODING=utf-8 && {job['cmd']} 2>&1 | tee /workspace/job.log",
+            run_async=True,
+        )
+        cmd = sb.process.execute_session_command(session_id=sid, req=req, timeout=30)
+        log.info("started job %s (cmd %s) on %s", job["name"], getattr(cmd, "cmd_id", "?"), sb.id[:8])
+
+
+def status():
+    d = client()
+    for s in fleet_sandboxes(d):
+        job = (s.labels or {}).get("job", "?")
+        try:
+            logs = s.process.get_session_command_logs(f"job-{job}", "") if False else None
+        except Exception:
+            logs = None
+        tail = ""
+        try:
+            r = s.process.exec("tail -c 600 /workspace/job.log 2>/dev/null || echo '<no log>'", timeout=20)
+            tail = (r.result or "")[-400:].replace("\n", " | ")
+        except Exception as e:
+            tail = f"<err {e}>"
+        print(f"[{s.id[:8]}] {job:12s} state={s.state} :: {tail}")
+
+
+def cleanup():
+    d = client()
+    for s in fleet_sandboxes(d):
+        log.info("deleting %s (%s)", s.id[:8], (s.labels or {}).get("job"))
+        s.delete()
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    {"launch": launch, "status": status, "cleanup": cleanup}[cmd]()
