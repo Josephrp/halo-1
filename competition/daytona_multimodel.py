@@ -68,6 +68,7 @@ use_bnb_nested_quant: true
 dataset:
 - {msg_path}
 conversation_field: messages
+train_on_completions_only: false
 use_peft: true
 lora_r: 64
 lora_alpha: 128
