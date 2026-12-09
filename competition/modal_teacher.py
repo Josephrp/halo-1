@@ -22,7 +22,7 @@ import modal
 OUT_DATASET = "Tonic/halo-kernel-traj-v2"
 PROBS_REPO = "Tonic/halo-kernel-probs-18"  # cases are downloaded at runtime, not bundled (image builds were stalling)
 
-app = modal.App("halo-kernel-teacher")
+app = modal.App("halo-kernel-teacher-r2")
 image = (
     modal.Image.from_registry("public.ecr.aws/whitecircle/halo:blackwell-1.3.0")
     .env({
