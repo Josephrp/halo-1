@@ -150,10 +150,11 @@ def wave4():
 
 
 # Wave 5: multiply the base model - W (kernel) + F (weight-bits) SFT per supported family.
-MM = [
-    ("ministral8b", "mistralai/Ministral-3-8B-Instruct-2512-BF16"),
-    ("gptoss20b",   "openai/gpt-oss-20b"),
-    ("gemma4",      "google/gemma-4-26B-A4B-it"),
+MM = [
+    ("ministral8b", "mistralai/Ministral-3-8B-Instruct-2512-BF16"),
+    ("gptoss20b",   "openai/gpt-oss-20b"),
+    ("gemma4",      "google/gemma-4-26B-A4B-it"),
+    ("luciole1b",   "OpenLLM-France/Luciole-1B-Instruct-1.1"),
 ]
 WAVE5 = []
 for _name, _base in MM:
