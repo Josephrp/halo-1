@@ -88,7 +88,7 @@ def launch_jobs(d, jobs):
                 image=HALO_IMAGE,
                 resources=Resources(cpu=8, memory=32, disk=100, gpu=1, gpu_type=GpuType.RTX_4090),
                 **common)
-        sb = d.v0.create(params)
+        sb = d.v0.create(params, timeout=2400)  # 26.5GB image pull is slow
         log.info("created sandbox %s for %s", sb.id[:8], job["name"])
         sb.wait_for_sandbox_start()
         # upload competition/ package (small, ~1MB)
