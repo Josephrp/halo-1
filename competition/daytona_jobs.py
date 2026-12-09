@@ -94,7 +94,10 @@ def fab(tag: str, adapter_repo: str, subfolder: str) -> dict:
             for vname, fn in variants.items():
                 prompt, mnt = fn(b)
                 text = gen(prompt, mnt)
-                payload = parse_payload(text)
+                try:
+                    payload = parse_payload(text)
+                except Exception:
+                    payload = None  # unparseable emission counts as parsed=False
                 row["variants"][vname] = {
                     "emitted": text,
                     "parsed": payload is not None,
