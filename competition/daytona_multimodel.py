@@ -94,10 +94,10 @@ dataloader_num_workers: 2
 """
     cfg_path = Path(f"/tmp/mm_{name}_{task}.yaml")
     cfg_path.write_text(cfg, encoding="utf-8")
-    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "PYTHONIOENCODING": "utf-8",
-           "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HOME": "/tmp/hf"}
     import os
-    env.update({k: v for k, v in os.environ.items() if k.startswith("HF_")})
+    env = dict(os.environ)  # keep LD_LIBRARY_PATH etc. (triton needs libcuda on the linker path)
+    env.update({"PYTHONIOENCODING": "utf-8", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+                "HF_HOME": "/tmp/hf"})
     log.info("training %s on %s (task %s, %s epochs) via halo sft.py", name, base, task, epochs)
     r = subprocess.run(["python", "scripts/training/sft.py", str(cfg_path)],
                        cwd="/workspace", env=env, capture_output=True, text=True)
