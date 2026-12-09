@@ -149,6 +149,23 @@ def wave4():
     launch_jobs(d, WAVE4)
 
 
+# Wave 5: multiply the base model — W (kernel) + F (weight-bits) SFT per supported family.
+MM = [
+    ("ministral8b", "mistralai/Ministral-3-8B-Instruct-2512-BF16"),
+    ("gptoss20b",   "openai/gpt-oss-20b"),
+    ("gemma4",      "google/gemma-4-26B-A4B-it"),
+]
+WAVE5 = []
+for _name, _base in MM:
+    WAVE5.append({"name": f"w-{_name}",  "cmd": f"python -m competition.daytona_multimodel --base {_base} --name {_name} --task w --out Tonic/halo-kernel-w-sft-{_name} --epochs 1.0"})
+    WAVE5.append({"name": f"f-{_name}",  "cmd": f"python -m competition.daytona_multimodel --base {_base} --name {_name} --task f --out Tonic/halo-ws-f-sft-{_name} --epochs 1.0"})
+
+
+def wave5():
+    d = client()
+    launch_jobs(d, WAVE5)
+
+
 def status():
     d = client()
     for s in fleet_sandboxes(d):
@@ -175,4 +192,4 @@ def cleanup():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"launch": launch, "wave2": wave2, "wave3": wave3, "wave4": wave4, "status": status, "cleanup": cleanup}[cmd]()
+    {"launch": launch, "wave2": wave2, "wave3": wave3, "wave4": wave4, "wave5": wave5, "status": status, "cleanup": cleanup}[cmd]()
