@@ -101,8 +101,8 @@ def fab(tag: str, adapter_repo: str, subfolder: str) -> dict:
                 row["variants"][vname] = {
                     "emitted": text,
                     "parsed": payload is not None,
-                    "match_rate": payload_match_rate(payload, b["chunk"]) if payload else 0.0,
-                    "corrected_rel_err": payload_correct(payload, b["chunk"]) if payload else float("inf"),
+                    "match_rate": payload_match_rate(payload, b["chunk"], BITS, BLOCK, PIN) if payload else 0.0,
+                    "corrected_rel_err": (payload_correct(payload, b["chunk"], BITS, BLOCK)["rel_err"] if payload else float("inf")),
                 }
             done[b["block_id"]] = row
             fh.write(json.dumps(row) + "\n")
