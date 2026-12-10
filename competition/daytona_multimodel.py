@@ -68,6 +68,12 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
     ministral = "ministral" in base.lower()
     # ministral3's chat template marks completions with [/INST]; Halo needs the marker to span assistant turns
     extra = 'assistant_message_template: "[/INST]"\nuse_liger_kernel: false\n' if ministral else ""
+    if task == "f":
+        # F payload rows are ~5.5-7.6k chars (~2-4k tokens): too long rows are DROPPED, so keep headroom
+        maxlen = 6144 if big else 8192
+    else:
+        # gemma4 (composite VLM) OOMs at 2048 on a 24GB 4090; other 8B+ fit at 2048
+        maxlen = 1024 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096)
     _lt = lora_targets(base)
     lora_tgt = ("'" + _lt + "'") if isinstance(_lt, str) else json.dumps(_lt)
     liger = ""
@@ -92,7 +98,7 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-04
 lr_scheduler_type: cosine
 warmup_steps: 32
-max_length: {2048 if (ministral or big) else 4096}  # 24GB 4090: 8B+ LoRA at 4096 OOMs in backward
+max_length: {maxlen}
 optim: {"adamw_bnb_8bit" if (ministral or big) else "adamw_torch"}
 packing: true
 output_dir: /tmp/mm_out_{name}_{task}
