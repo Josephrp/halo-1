@@ -66,14 +66,17 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
 
     big = any(k in base.lower() for k in ("gpt-oss", "gemma-4"))
     ministral = "ministral" in base.lower()
+    import os as _os
+    _maxlen_env = _os.environ.get("MAXLEN")
     # ministral3's chat template marks completions with [/INST]; Halo needs the marker to span assistant turns
     extra = 'assistant_message_template: "[/INST]"\nuse_liger_kernel: false\n' if ministral else ""
     if task == "f":
-        # F payload rows are ~5.5-7.6k chars (~2-4k tokens): too long rows are DROPPED, so keep headroom
-        maxlen = 3072 if big else 8192  # p95 F row ~6.5k chars ~3.4k tokens; 4096+ OOMs on 20B/26B in 24GB
+        # F payload rows are ~5.5-7.6k chars (~2-4k tokens): too long rows are DROPPED, so keep headroom.
+        # MAXLEN env overrides per GPU size (24GB 4090 -> 3072 on big MoE; 80GB H100 -> 8192)
+        maxlen = int(_maxlen_env) if _maxlen_env else (3072 if big else 8192)
     else:
         # gemma4 (composite VLM) OOMs at 2048 on a 24GB 4090; other 8B+ fit at 2048
-        maxlen = 512 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096)
+        maxlen = int(_maxlen_env) if _maxlen_env else (512 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096))
     _lt = lora_targets(base)
     lora_tgt = ("'" + _lt + "'") if isinstance(_lt, str) else json.dumps(_lt)
     liger = ""
