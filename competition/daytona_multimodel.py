@@ -91,7 +91,8 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-04
 lr_scheduler_type: cosine
 warmup_steps: 32
-max_length: 4096
+max_length: {2048 if (ministral or big) else 4096}  # 24GB 4090: 8B+ LoRA at 4096 OOMs in backward
+optim: {"adamw_bnb_8bit" if (ministral or big) else "adamw_torch"}
 packing: true
 output_dir: /tmp/mm_out_{name}_{task}
 eval_strategy: "no"
