@@ -13,7 +13,7 @@ and uploads h2h_<label>.json (both arms) to Tonic/halo-demo-v1.
 
 from __future__ import annotations
 
-import json
+import json, sys
 import logging
 import math
 import os
@@ -57,7 +57,7 @@ def serve_and_eval(model: str) -> dict:
     hp = hf_hub_download(HOLDOUT, "holdout.jsonl", repo_type="dataset")
     rows = [json.loads(l) for l in Path(hp).read_text(encoding="utf-8").splitlines() if l.strip()][:N_CASES]
 
-    srv = subprocess.Popen(["vllm", "serve", model, "--port", "8000", "--dtype", "bfloat16"],
+    srv = subprocess.Popen([sys.executable, "-m", "vllm.entrypoints.openai.api_server", model, "--port", "8000", "--dtype", "bfloat16"],
                            stdout=open("/tmp/vllm.log", "w"), stderr=subprocess.STDOUT)
     try:
         import urllib.request
