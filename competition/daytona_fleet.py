@@ -113,7 +113,10 @@ def launch_jobs(d, jobs):
         # upload competition/ package (small, ~1MB)
         for f in comp.rglob("*"):
             if f.is_file() and "__pycache__" not in f.parts:
-                sb.fs.upload_file(str(f), f"/workspace/competition/{f.relative_to(comp)}")
+                sb.fs.upload_file(str(f), f"/workspace/competition/{f.relative_to(comp)}")
+        _b = Path(__file__).parent.parent / "halo/environments/tasks/coding/kernels.py"
+        if _b.exists():
+            sb.fs.upload_file(str(_b), "/workspace/competition/kernel_env_bundle.py")
         log.info("uploaded code to %s", sb.id[:8])
         from daytona.v0 import SessionExecuteRequest
         sid = f"job-{job['name']}"

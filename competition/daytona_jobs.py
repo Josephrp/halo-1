@@ -159,7 +159,7 @@ def wsft(data_repo: str, data_file: str, out_repo: str, tag: str, epochs: float 
     def enc(r):
         msgs = r["messages"] if "messages" in r else [{"role": "user", "content": r["prompt"]}, {"role": "assistant", "content": r["completion"]}]
         full = tok.apply_chat_template(msgs, tokenize=False)
-        out = tok(full, truncation=True, max_length=4096)
+        out = tok(full, truncation=True, max_length=int(__import__("os").environ.get("MAXLEN", "4096")))
         out["labels"] = out["input_ids"].copy()
         return out
 
