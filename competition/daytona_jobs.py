@@ -171,6 +171,8 @@ def wsft(data_repo: str, data_file: str, out_repo: str, tag: str, epochs: float 
         output_dir=f"/tmp/wsft-{tag}", per_device_train_batch_size=int(__import__('os').environ.get("MAXBS", "2")), gradient_accumulation_steps=4,
         num_train_epochs=epochs, learning_rate=1e-4, bf16=True, logging_steps=10, save_steps=100,
         report_to=[], save_strategy="steps", resume_from_checkpoint=True,
+        gradient_checkpointing=True,
+        optim=__import__('os').environ.get("OPTIM", "adamw_torch"),
     )
     trainer = Trainer(model=model, args=args, train_dataset=ds, data_collator=DataCollatorForSeq2Seq(tok, padding=True))
     trainer.train()
