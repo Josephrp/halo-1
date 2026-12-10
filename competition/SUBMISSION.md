@@ -12,6 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
 - Team lead: @Josephrp
 - Branch of the public fork that holds the final code: submission (github.com/Josephrp/halo-1)
+- X post about the fine-tune (finetune.post): https://x.com/josephpollack/status/2131135014658306532
 
 ## What changed and why
 
