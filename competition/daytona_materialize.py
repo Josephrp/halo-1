@@ -238,16 +238,15 @@ def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str, wait_minut
     _, _, upload_file, upload_folder, _ = _hf()
     api = _hf()[0]
     log.info("merge %s: %s/%s -> %s", tag, adapter_repo, subfolder or "(root)", out_repo)
+    from huggingface_hub import hf_hub_download
     deadline = _time.time() + wait_minutes * 60
     while True:
         try:
-            api.model_info(adapter_repo)
             if subfolder:
-                files = [f.rfilename for f in api.list_repo_files(adapter_repo)]
-                if any(f.startswith(f"{subfolder}/adapter_model.safetensors") or f == f"{subfolder}/adapter_model.bin" for f in files):
-                    break
+                hf_hub_download(adapter_repo, f"{subfolder}/adapter_config.json", repo_type="model")
             else:
-                break
+                hf_hub_download(adapter_repo, "adapter_config.json", repo_type="model")
+            break
         except Exception:
             pass
         if _time.time() > deadline:
