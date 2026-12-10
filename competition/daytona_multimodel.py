@@ -70,10 +70,10 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
     extra = 'assistant_message_template: "[/INST]"\nuse_liger_kernel: false\n' if ministral else ""
     if task == "f":
         # F payload rows are ~5.5-7.6k chars (~2-4k tokens): too long rows are DROPPED, so keep headroom
-        maxlen = 4096 if big else 8192  # p95 F row ~6.5k chars ~3.4k tokens; 6144 OOMs on 20B in 24GB
+        maxlen = 3072 if big else 8192  # p95 F row ~6.5k chars ~3.4k tokens; 4096+ OOMs on 20B/26B in 24GB
     else:
         # gemma4 (composite VLM) OOMs at 2048 on a 24GB 4090; other 8B+ fit at 2048
-        maxlen = 1024 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096)
+        maxlen = 512 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096)
     _lt = lora_targets(base)
     lora_tgt = ("'" + _lt + "'") if isinstance(_lt, str) else json.dumps(_lt)
     liger = ""
@@ -81,7 +81,7 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
 model_name_or_path: {base}
 {liger}load_in_4bit: false  # gpt-oss-20b/gemma-4 releases are natively MXFP4/NVFP4-quantized; bnb 4-bit conflicts with their Mxfp4Config
 use_grouped_gemm: {"false" if big else "true"}  # QLoRA is refused with grouped-GEMM MoE loaders; plain DP needs it off
-text_only_model: {"true" if "gemma-4" in base.lower() else "false"}  # gemma4 composite VLM OOMs on 24GB; train the text tower only
+text_only_model: false  # gemma4 has no text-only ForCausalLM sibling; refused by Halo
 use_bnb_nested_quant: true
 dataset:
 - {msg_path}
