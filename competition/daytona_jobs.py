@@ -168,7 +168,7 @@ def wsft(data_repo: str, data_file: str, out_repo: str, tag: str, epochs: float 
     model = get_peft_model(model, LoraConfig(r=rank, lora_alpha=rank * 2, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"], lora_dropout=0.05, task_type="CAUSAL_LM"))
     model.print_trainable_parameters()
     args = TrainingArguments(
-        output_dir=f"/tmp/wsft-{tag}", per_device_train_batch_size=2, gradient_accumulation_steps=4,
+        output_dir=f"/tmp/wsft-{tag}", per_device_train_batch_size=int(__import__('os').environ.get("MAXBS", "2")), gradient_accumulation_steps=4,
         num_train_epochs=epochs, learning_rate=1e-4, bf16=True, logging_steps=10, save_steps=100,
         report_to=[], save_strategy="steps", resume_from_checkpoint=True,
     )
