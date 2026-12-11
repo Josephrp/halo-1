@@ -67,7 +67,7 @@ def _decode(payload: dict, chunk: list[float]) -> tuple[list[float], float]:
     return dec[: len(chunk)], float(rel)
 
 
-def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str) -> dict:
+def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str, base: str = MODEL) -> dict:
     import numpy as np
     import torch
     from safetensors import safe_open
@@ -112,7 +112,7 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str)
                "emitted_files": used, "variant": variant}
 
     # 3. write decoded values into the base model's safetensors
-    snap = snapshot_download(MODEL)
+    snap = snapshot_download(base)
     tensors: dict[str, torch.Tensor] = {}
     files = sorted(Path(snap).glob("*.safetensors"))
     for f in files:
@@ -153,7 +153,7 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str)
 
     # 5. functional proof: load, sanity-generate, chunked ppl head-to-head vs base
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(MODEL)
+    tok = AutoTokenizer.from_pretrained(base)
     model = AutoModelForCausalLM.from_pretrained(str(out_dir), torch_dtype=torch.bfloat16, device_map="auto")
     model.eval()
     msgs = [{"role": "user", "content": "Write a Python function that returns the n-th Fibonacci number."}]
@@ -296,6 +296,7 @@ if __name__ == "__main__":
     m.add_argument("--emitted", default="ab_f_v2_final_emitted.jsonl,ab_f_final_emitted.jsonl")
     m.add_argument("--variant", default="with_scale")
     m.add_argument("--out", default="Tonic/halo-ws-f-materialized-v2")
+    m.add_argument("--base", default=MODEL)
     g = sub.add_parser("merge")
     g.add_argument("--tag", required=True)
     g.add_argument("--adapter", required=True)
@@ -304,6 +305,6 @@ if __name__ == "__main__":
     g.add_argument("--wait-minutes", type=int, default=360)
     a = ap.parse_args()
     if a.cmd == "materialize":
-        print(materialize(a.tag, a.emitted.split(","), a.variant, a.out))
+        print(materialize(a.tag, a.emitted.split(","), a.variant, a.out, a.base))
     else:
         print(merge(a.tag, a.adapter, a.subfolder, a.out, a.wait_minutes))
