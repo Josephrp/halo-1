@@ -32,8 +32,12 @@ def lora_targets(base: str) -> list[str]:
         # composite (Pixtral tower + language tower): adapt the language model only,
         # a plain name list would also match 168 Pixtral modules (examples/sft/ministral3)
         return ".*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))"
-    if "gpt-oss" in b or "gemma-4" in b:
+    if "gpt-oss" in b:
         return ["q_proj", "k_proj", "v_proj", "o_proj"]
+    if "gemma-4" in b:
+        # composite (vision tower + language tower): adapt the language model only,
+        # plain names would also match the vision tower (PEFT warns and skips it)
+        return ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|mlp\\.(gate_proj|up_proj|down_proj))"
     return ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
@@ -64,7 +68,8 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
     n = to_messages(src, msg_path)
     log.info("task %s: %d rows from %s/%s", task, n, data_repo, data_file)
 
-    big = any(k in base.lower() for k in ("gpt-oss", "gemma-4"))
+    # "big" = needs >24GB: gpt-oss-20b and the 26B-A4B MoE; gemma-4 E2B/E4B are DENSE and fit on a 4090
+    big = ("gpt-oss" in base.lower()) or ("26b-a4b" in base.lower())
     ministral = "ministral" in base.lower()
     import os as _os
     _maxlen_env = _os.environ.get("MAXLEN")
@@ -75,8 +80,8 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
         # MAXLEN env overrides per GPU size (24GB 4090 -> 3072 on big MoE; 80GB H100 -> 8192)
         maxlen = int(_maxlen_env) if _maxlen_env else (3072 if big else 8192)
     else:
-        # gemma4 (composite VLM) OOMs at 2048 on a 24GB 4090; other 8B+ fit at 2048
-        maxlen = int(_maxlen_env) if _maxlen_env else (512 if "gemma-4" in base.lower() else (2048 if (ministral or big) else 4096))
+        # gemma4 26B-A4B (MoE) OOMs at 2048 on a 24GB 4090; dense E2B/E4B fit at 2048
+        maxlen = int(_maxlen_env) if _maxlen_env else (512 if ("gemma-4" in base.lower() and big) else (2048 if (ministral or big) else 4096))
     _lt = lora_targets(base)
     _env_lt = _os.environ.get("LORA_TARGETS")  # layer-band / expert-specific overrides
     if _env_lt:
