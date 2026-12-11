@@ -124,6 +124,17 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str,
         if layer not in tensors:
             log.warning("tensor %s not found, skip", layer)
             continue
+        # MXFP4-native bases (e.g. gpt-oss-20b): re-quantize into *_blocks/*_scales instead of
+        # writing float32 — preserves the checkpoint's storage format so it stays loadable
+        if layer.endswith("_blocks") and (layer[: -len("_blocks")] + "_scales") in tensors:
+            from competition.ws_ab import mxfp4_quant
+            blocks_u8, scales_u8 = mxfp4_quant(vals)  # 256 floats -> 128 bytes + 8 scales
+            bt = tensors[layer].reshape(-1)
+            st = tensors[layer[: -len("_blocks")] + "_scales"].reshape(-1)
+            bt[off // 2 : off // 2 + blocks_u8.size] = torch.from_numpy(blocks_u8.reshape(-1))
+            st[off // 32 : off // 32 + scales_u8.size] = torch.from_numpy(scales_u8)
+            n_written += 1
+            continue
         t = tensors[layer]
         flat = t.reshape(-1)
         arr = torch.tensor(vals, dtype=torch.float32)
