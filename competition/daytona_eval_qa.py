@@ -74,7 +74,7 @@ def halo_exam_qa(model: str, port: int, n: int) -> dict:
     r = subprocess.run([
         "python", "scripts/environments/inference/eval_env.py",
         "--env_type", "exam_qa",
-        "--dataset", "cais/mmlu@all", "--split", "validation",
+        "--dataset", "cais/mmlu", "--config", "all", "--split", "validation",
         "--prompt_field", "question", "--context_fields", "choices", "--answer_field", "answer",
         "--base_url", f"http://localhost:{port}/v1", "--model", model,
         "--num_examples", str(n), "--num_samples", "1",
