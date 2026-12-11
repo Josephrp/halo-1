@@ -47,10 +47,16 @@ def wait_repo(api, repo: str, wait_minutes: int):
 
 
 def serve(model: str, port: int) -> subprocess.Popen:
-    srv = subprocess.Popen(
-        [sys.executable, "-m", "vllm.entrypoints.openai.api_server", model,
-         "--port", str(port), "--dtype", "bfloat16"],
-        stdout=open(f"/tmp/vllm_{port}.log", "w"), stderr=subprocess.STDOUT)
+    # The Halo 1.3.0 image has no vLLM: fall back to the transformers-based mini server.
+    try:
+        import vllm  # noqa: F401
+        argv = [sys.executable, "-m", "vllm.entrypoints.openai.api_server", model,
+                "--port", str(port), "--dtype", "bfloat16"]
+    except ImportError:
+        argv = [sys.executable, "-m", "competition.mini_openai_server", "--model", model,
+                "--port", str(port)]
+    srv = subprocess.Popen(argv, stdout=open(f"/tmp/vllm_{port}.log", "w"),
+                           stderr=subprocess.STDOUT, cwd="/workspace")
     for _ in range(180):
         try:
             urllib.request.urlopen(f"http://localhost:{port}/v1/models", timeout=5)
