@@ -25,7 +25,6 @@ def load(model: str):
     from huggingface_hub import HfApi
     from peft import PeftModel
 
-    tok = AutoTokenizer.from_pretrained(model)
     is_adapter = any(f == "adapter_config.json" for f in HfApi().list_repo_files(model, repo_type="model"))
     if is_adapter:
         import json as _json
@@ -33,10 +32,12 @@ def load(model: str):
 
         cfg = _json.loads(open(hf_hub_download(model, "adapter_config.json", repo_type="model")).read())
         base = cfg["base_model_name_or_path"]
+        tok = AutoTokenizer.from_pretrained(base)  # adapter repos ship no tokenizer files
         m = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16, device_map="auto")
         m = PeftModel.from_pretrained(m, model)
         m = m.merge_and_unload()
     else:
+        tok = AutoTokenizer.from_pretrained(model)
         m = AutoModelForCausalLM.from_pretrained(model, torch_dtype=torch.bfloat16, device_map="auto")
     m.eval()
     MODEL, TOKENIZER = m, tok
