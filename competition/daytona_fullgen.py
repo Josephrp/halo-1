@@ -89,7 +89,7 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
 
 
 def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo: str,
-        prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048) -> dict:
+        prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "") -> dict:
     import os
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -132,7 +132,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16, device_map="auto")
     if adapter_repo:
-        model = PeftModel.from_pretrained(model, adapter_repo)
+        model = PeftModel.from_pretrained(model, adapter_repo, subfolder=subfolder or None)
     model.eval()
 
     out_path = Path(f"/tmp/{partial_name}")
@@ -180,7 +180,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     return summary
 
 
-def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str) -> dict:
+def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str, w_subfolder: str = "") -> dict:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
@@ -218,7 +218,7 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     tok = AutoTokenizer.from_pretrained(base)
     model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16, device_map="auto")
     if w_adapter:
-        model = PeftModel.from_pretrained(model, w_adapter)
+        model = PeftModel.from_pretrained(model, w_adapter, subfolder=w_subfolder or None)
         model = model.merge_and_unload()
         log.info("merged W adapter %s", w_adapter)
     sd = model.state_dict()
@@ -296,21 +296,23 @@ def main():
     g.add_argument("--prefix", required=True)
     g.add_argument("--max-blocks", type=int, default=-1)
     g.add_argument("--max-new-tokens", type=int, default=2048)
+    g.add_argument("--subfolder", default="")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
     m.add_argument("--prefix", default="full")
     m.add_argument("--nshards", type=int, default=1)
     m.add_argument("--w-adapter", default="")
+    m.add_argument("--w-subfolder", default="")
     m.add_argument("--out", required=True)
     a = ap.parse_args()
     import time
     gen.t0 = time.time()
     if a.cmd == "gen":
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
-                             a.max_blocks, a.max_new_tokens), indent=1))
+                             a.max_blocks, a.max_new_tokens, a.subfolder), indent=1))
     else:
-        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out), indent=1))
+        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder), indent=1))
 
 
 if __name__ == "__main__":
