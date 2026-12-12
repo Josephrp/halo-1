@@ -89,7 +89,8 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
 
 
 def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo: str,
-        prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "") -> dict:
+        prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "",
+        prompt_mode: str = "values") -> dict:
     import os
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -125,7 +126,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     if max_blocks > 0 and not done:
         todo = todo[:max_blocks]
 
-    chunks = _load_chunks(todo)
+    chunks = _load_chunks(todo) if prompt_mode in ("values", "hex") else {}
     tok = AutoTokenizer.from_pretrained(base)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -140,9 +141,24 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
         fh.write(existing_lines)  # keep already-uploaded rows so re-uploads never lose them
     n_done = len(done)
     with out_path.open("a", encoding="utf-8") as fh:
+        def make_prompt(b):
+            if prompt_mode == "hex":
+                import numpy as np
+                hx = "".join(np.float16(v).view(np.uint16).tobytes().hex() for v in chunks[b["block_id"]])
+                return (f"You are a weight-space encoder. The 256 float32 values of weight block "
+                        f"{b['block_id']} are given as float16 hex (4 chars/value, big-endian), in order:
+{hx}
+"
+                        f"Quantize them with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
+                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.')
+            if prompt_mode == "fixed":
+                return (f"You are a weight-space encoder. Emit the 4-bit quantized payload for weight block "
+                        f"{b['block_id']} with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
+                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering 256 values in order.')
+            return emit_prompt(chunks[b["block_id"]], BITS, BLOCK, PIN)
         for i in range(0, len(todo), batch):
             grp = todo[i: i + batch]
-            prompts = [emit_prompt(chunks[b["block_id"]], BITS, BLOCK, PIN) for b in grp]
+            prompts = [make_prompt(b) for b in grp]
             texts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
                                              add_generation_prompt=True) for p in prompts]
             enc = tok(texts, return_tensors="pt", padding=True).to(model.device)
@@ -297,6 +313,7 @@ def main():
     g.add_argument("--max-blocks", type=int, default=-1)
     g.add_argument("--max-new-tokens", type=int, default=2048)
     g.add_argument("--subfolder", default="")
+    g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "fixed"])
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
@@ -310,7 +327,7 @@ def main():
     gen.t0 = time.time()
     if a.cmd == "gen":
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
-                             a.max_blocks, a.max_new_tokens, a.subfolder), indent=1))
+                             a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode), indent=1))
     else:
         print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder), indent=1))
 
