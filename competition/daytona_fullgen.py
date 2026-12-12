@@ -144,27 +144,25 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     n_done = len(done)
     with out_path.open("a", encoding="utf-8") as fh:
         def make_prompt(b):
+            NL = chr(10)
             if prompt_mode == "hex":
                 import numpy as np
                 hx = "".join(np.float16(v).view(np.uint16).tobytes().hex() for v in chunks[b["block_id"]])
-                return (f"You are a weight-space encoder. The 256 float32 values of weight block "
-                        f"{b['block_id']} are given as float16 hex (4 chars/value, big-endian), in order:
-{hx}
-"
-                        f"Quantize them with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
-                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.')
+                return ("You are a weight-space encoder. The 256 float32 values of weight block "
+                        + b["block_id"] + " are given as float16 hex (4 chars/value, big-endian), in order:" + NL
+                        + hx + NL
+                        + "Quantize them with config bits=%d, block=%d, pin=%s. Reply with ONLY a JSON "
+                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.' % (BITS, BLOCK, PIN))
             if prompt_mode == "short":
                 vals = json.dumps([round(v, 5) for v in chunks[b["block_id"]]])
                 return ("You are a weight-space encoder. Quantize the following 256 float32 values with config "
-                        f"bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON payload "
-                        '{"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.
-'
-                        "VALUES:
-" + vals)
+                        "bits=%d, block=%d, pin=%s. Reply with ONLY a JSON payload "
+                        '{"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.' % (BITS, BLOCK, PIN)
+                        + NL + "VALUES:" + NL + vals)
             if prompt_mode == "fixed":
-                return (f"You are a weight-space encoder. Emit the 4-bit quantized payload for weight block "
-                        f"{b['block_id']} with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
-                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering 256 values in order.')
+                return ("You are a weight-space encoder. Emit the 4-bit quantized payload for weight block "
+                        + b["block_id"] + " with config bits=%d, block=%d, pin=%s. Reply with ONLY a JSON "
+                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering 256 values in order.' % (BITS, BLOCK, PIN))
             return emit_prompt(chunks[b["block_id"]], BITS, BLOCK, PIN)
         for i in range(0, len(todo), batch):
             grp = todo[i: i + batch]
