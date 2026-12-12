@@ -34,7 +34,7 @@ def _hf():
     return HfApi(), hf_hub_download, upload_file, list_repo_files
 
 
-def enumerate_blocks(base: str) -> list[dict]:
+def enumerate_blocks(base: str, skip_embed: bool = False) -> list[dict]:
     """Deterministic full block list over the checkpoint's safetensors headers."""
     import os
     from huggingface_hub import snapshot_download
@@ -45,6 +45,8 @@ def enumerate_blocks(base: str) -> list[dict]:
         with safe_open(str(f), framework="np") as sf:
             names = set(sf.keys())
             for name in sorted(names):
+                if skip_embed and ("embed_tokens" in name or name == "lm_head.weight"):
+                    continue
                 sl = sf.get_slice(name)
                 shape = tuple(sl.get_shape())
                 dtype = str(sl.get_dtype())
@@ -90,7 +92,7 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
 
 def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo: str,
         prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "",
-        prompt_mode: str = "values") -> dict:
+        prompt_mode: str = "values", skip_embed: bool = False) -> dict:
     import os
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -101,7 +103,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     api, _, upload_file, _ = _hf()
     api.create_repo(repo_id=repo, repo_type="dataset", exist_ok=True)
 
-    all_blocks = enumerate_blocks(base)
+    all_blocks = enumerate_blocks(base, skip_embed=skip_embed)
     blocks = all_blocks[shard::nshards]
     if max_blocks > 0:
         blocks = blocks[:max_blocks]
@@ -126,7 +128,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     if max_blocks > 0 and not done:
         todo = todo[:max_blocks]
 
-    chunks = _load_chunks(todo) if prompt_mode in ("values", "hex") else {}
+    chunks = _load_chunks(todo) if prompt_mode in ("values", "hex", "short") else {}
     tok = AutoTokenizer.from_pretrained(base)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -151,6 +153,14 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
 "
                         f"Quantize them with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
                         'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.')
+            if prompt_mode == "short":
+                vals = json.dumps([round(v, 5) for v in chunks[b["block_id"]]])
+                return ("You are a weight-space encoder. Quantize the following 256 float32 values with config "
+                        f"bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON payload "
+                        '{"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.
+'
+                        "VALUES:
+" + vals)
             if prompt_mode == "fixed":
                 return (f"You are a weight-space encoder. Emit the 4-bit quantized payload for weight block "
                         f"{b['block_id']} with config bits={BITS}, block={BLOCK}, pin={PIN}. Reply with ONLY a JSON "
@@ -313,7 +323,8 @@ def main():
     g.add_argument("--max-blocks", type=int, default=-1)
     g.add_argument("--max-new-tokens", type=int, default=2048)
     g.add_argument("--subfolder", default="")
-    g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "fixed"])
+    g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "short", "fixed"])
+    g.add_argument("--skip-embed", action="store_true")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
@@ -327,7 +338,7 @@ def main():
     gen.t0 = time.time()
     if a.cmd == "gen":
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
-                             a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode), indent=1))
+                             a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed), indent=1))
     else:
         print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder), indent=1))
 
