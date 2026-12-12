@@ -120,7 +120,9 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
         existing_lines = Path(p).read_text(encoding="utf-8")
         for line in existing_lines.splitlines():
             if line.strip():
-                done.add(json.loads(line)["block_id"])
+                r = json.loads(line)
+                if r.get("payload") is not None:  # unparsed rows are re-generated
+                    done.add(r["block_id"])
         log.info("resumed %d blocks", len(done))
     except Exception:
         pass
@@ -186,7 +188,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
                     payload = parse_payload(text)
                     row = {"block_id": b["block_id"], "payload": payload}
                 except Exception:
-                    row = {"block_id": b["block_id"], "payload": None, "raw": text[-4000:]}
+                    row = {"block_id": b["block_id"], "payload": None, "raw": text[-20000:]}
                 fh.write(json.dumps(row) + "\n")
             n_done += len(grp)
             fh.flush()
