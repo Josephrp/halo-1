@@ -26,6 +26,13 @@ import math
 from pathlib import Path
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+
+
+def _attn_kw(model_id: str) -> dict:
+    # gemma-4's audio tower refuses sdpa and its sdpa forward hits device-side asserts on some
+    # GPUs; eager propagates to sub-configs and loads the composite (verified on a Lium pod,
+    # transformers 5.24.1)
+    return {"attn_implementation": "eager"} if "gemma-4" in model_id.lower() else {}
 AB_DATASET = "Tonic/halo-ws-f-ab"
 BITS, BLOCK = 4, 64
 CHUNK = 256  # values per sampled block
@@ -165,7 +172,7 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str,
     # 5. functional proof: load, sanity-generate, chunked ppl head-to-head vs base
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(base)
-    model = AutoModelForCausalLM.from_pretrained(str(out_dir), torch_dtype=torch.bfloat16, device_map="auto")
+    model = AutoModelForCausalLM.from_pretrained(str(out_dir), torch_dtype=torch.bfloat16, device_map="auto", **_attn_kw(base))
     model.eval()
     msgs = [{"role": "user", "content": "Write a Python function that returns the n-th Fibonacci number."}]
     text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
@@ -198,7 +205,7 @@ def materialize(tag: str, emitted_names: list[str], variant: str, out_repo: str,
     del model
     import torch as _t
     _t.cuda.empty_cache()
-    base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=_t.bfloat16, device_map="auto")
+    base = AutoModelForCausalLM.from_pretrained(base, torch_dtype=_t.bfloat16, device_map="auto", **_attn_kw(base))
     base.eval()
     ppl_base = chunked_ppl(base)
     log.info("ppl base=%.4f materialized=%.4f", ppl_base, ppl_mat)
