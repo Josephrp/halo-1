@@ -70,7 +70,7 @@ def enumerate_blocks(base: str) -> list[dict]:
 
 def _load_chunks(blocks: list[dict]) -> dict[str, list]:
     """Read the real float32 chunk values for the given blocks (per-file cache)."""
-    import numpy as np
+    import torch
     from safetensors import safe_open
     cache: dict[str, dict] = {}
     out = {}
@@ -78,12 +78,12 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
         if b["block_id"] in out:
             continue
         if b["file"] not in cache:
-            sf = safe_open(b["file"], framework="np")
+            sf = safe_open(b["file"], framework="pt")
             cache[b["file"]] = {"sf": sf, "tensors": {}}
         ent = cache[b["file"]]
         if b["name"] not in ent["tensors"]:
-            ent["tensors"][b["name"]] = ent["sf"].get_tensor(b["name"])
-        t = np.asarray(ent["tensors"][b["name"]], dtype=np.float32).reshape(-1)
+            ent["tensors"][b["name"]] = ent["sf"].get_tensor(b["name"]).float()
+        t = ent["tensors"][b["name"]].reshape(-1).cpu().numpy()
         out[b["block_id"]] = t[b["off"]: b["off"] + CHUNK].tolist()
     return out
 
@@ -110,9 +110,12 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     _, hf_hub_download, _, list_repo_files = _hf()
     done: set[str] = set()
     partial_name = f"{prefix}_emitted.jsonl"
+    out_path = Path(f"/tmp/{partial_name}")
+    existing_lines = ""
     try:
         p = hf_hub_download(repo, partial_name, repo_type="dataset")
-        for line in Path(p).read_text(encoding="utf-8").splitlines():
+        existing_lines = Path(p).read_text(encoding="utf-8")
+        for line in existing_lines.splitlines():
             if line.strip():
                 done.add(json.loads(line)["block_id"])
         log.info("resumed %d blocks", len(done))
@@ -133,8 +136,8 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     model.eval()
 
     out_path = Path(f"/tmp/{partial_name}")
-    if done:
-        out_path.write_text("", encoding="utf-8")  # fresh local file; remote already has done rows
+    with out_path.open("w", encoding="utf-8") as fh:
+        fh.write(existing_lines)  # keep already-uploaded rows so re-uploads never lose them
     n_done = len(done)
     with out_path.open("a", encoding="utf-8") as fh:
         for i in range(0, len(todo), batch):
