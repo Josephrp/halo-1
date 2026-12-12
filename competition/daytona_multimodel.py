@@ -86,6 +86,9 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
     _env_lt = _os.environ.get("LORA_TARGETS")  # layer-band / expert-specific overrides
     if _env_lt:
         _lt = _env_lt
+        # liger patches RMSNorm too, which PEFT then refuses as a LoRA target ("LigerRMSNorm ... is
+        # not supported") — band/expert regexes must run with liger off
+        extra = (extra + "use_liger_kernel: false\n") if "use_liger_kernel" not in extra else extra
     lora_tgt = ("'" + _lt + "'") if isinstance(_lt, str) else json.dumps(_lt)
     liger = ""
     # gemma-4 checkpoints carry an audio tower whose class refuses sdpa; eager propagates to the
