@@ -128,7 +128,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     if max_blocks > 0 and not done:
         todo = todo[:max_blocks]
 
-    chunks = _load_chunks(todo) if prompt_mode in ("values", "hex", "short") else {}
+    chunks = _load_chunks(todo) if prompt_mode in ("values", "hex", "short", "stats") else {}
     tok = AutoTokenizer.from_pretrained(base)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -159,6 +159,13 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
                         "bits=%d, block=%d, pin=%s. Reply with ONLY a JSON payload "
                         '{"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.' % (BITS, BLOCK, PIN)
                         + NL + "VALUES:" + NL + vals)
+            if prompt_mode == "stats":
+                import numpy as np
+                arr = np.asarray(chunks[b["block_id"]], dtype=np.float32)
+                return ("You are a weight-space encoder. Weight block " + b["block_id"]
+                        + " has 256 float32 values with mean=%.6g, max_abs=%.6g, std=%.6g. "
+                        "Quantize them with config bits=%d, block=%d, pin=%s. Reply with ONLY a JSON "
+                        'payload {"config": {...}, "blocks": [{"scale": s, "q": [...]}]} covering all 256 values in order.' % (float(arr.mean()), float(np.abs(arr).max()), float(arr.std()), BITS, BLOCK, PIN))
             if prompt_mode == "fixed":
                 return ("You are a weight-space encoder. Emit the 4-bit quantized payload for weight block "
                         + b["block_id"] + " with config bits=%d, block=%d, pin=%s. Reply with ONLY a JSON "
@@ -321,7 +328,7 @@ def main():
     g.add_argument("--max-blocks", type=int, default=-1)
     g.add_argument("--max-new-tokens", type=int, default=2048)
     g.add_argument("--subfolder", default="")
-    g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "short", "fixed"])
+    g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "short", "stats", "fixed"])
     g.add_argument("--skip-embed", action="store_true")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
