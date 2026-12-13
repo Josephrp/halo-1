@@ -57,8 +57,13 @@ def serve_and_eval(model: str) -> dict:
     hp = hf_hub_download(HOLDOUT, "holdout.jsonl", repo_type="dataset")
     rows = [json.loads(l) for l in Path(hp).read_text(encoding="utf-8").splitlines() if l.strip()][:N_CASES]
 
-    srv = subprocess.Popen([sys.executable, "-m", "vllm.entrypoints.openai.api_server", model, "--port", "8000", "--dtype", "bfloat16"],
-                           stdout=open("/tmp/vllm.log", "w"), stderr=subprocess.STDOUT)
+    try:
+        import vllm  # noqa: F401
+        argv = [sys.executable, "-m", "vllm.entrypoints.openai.api_server", model, "--port", "8000", "--dtype", "bfloat16"]
+    except ImportError:
+        # Halo 1.3.0 image has no vLLM: fall back to the transformers-based mini server
+        argv = [sys.executable, "-m", "competition.mini_openai_server", "--model", model, "--port", "8000"]
+    srv = subprocess.Popen(argv, stdout=open("/tmp/vllm.log", "w"), stderr=subprocess.STDOUT, cwd="/workspace")
     try:
         import urllib.request
         for _ in range(120):
@@ -81,11 +86,16 @@ def serve_and_eval(model: str) -> dict:
                                          "sandbox_backend": "local", "grade_memory_mb": 32768}),
         ], capture_output=True, text=True, env=env)
         log.info("eval_kernel rc=%d tail: %s", r.returncode, (r.stdout or r.stderr)[-500:])
-        metrics = {"model": model, "eval_rc": r.returncode, "eval_tail": (r.stdout or "")[-2000:]}
+        metrics = {"model": model, "eval_rc": r.returncode, "eval_tail": (r.stdout or "")[-6000:]}
         try:
             import re
-            m = re.findall(r"pass@1[^\n]*", r.stdout or "")
-            metrics["pass_at_1_lines"] = m
+            out = r.stdout or ""
+            metrics["pass_at_1_lines"] = re.findall(r"pass@1[^\n]*", out)
+            metrics["speedup_lines"] = re.findall(r"[^\n]*(?:speedup|geom)[^\n]*", out, flags=re.IGNORECASE)
+            nums = [float(x) for x in re.findall(r"(?:speedup|geom)[^0-9]*([0-9]+(?:\.[0-9]+)?)", out, flags=re.IGNORECASE)]
+            if nums:
+                metrics["mean_speedup"] = sum(nums) / len(nums)
+                metrics["n_speedup"] = len(nums)
         except Exception:
             pass
     finally:
@@ -97,11 +107,12 @@ def serve_and_eval(model: str) -> dict:
     return metrics
 
 
-def ppl_arm(model: str) -> dict:
-    """Chunked perplexity of model on a fixed text slice (accuracy proxy for F-style models)."""
+def ppl_arm(model: str, base: str = BASE) -> dict:
+    """Chunked perplexity of model on a fixed text slice (accuracy proxy for F-style models).
+    Each arm is tokenized with its OWN tokenizer so cross-family comparisons are fair."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(BASE)
+    tok = AutoTokenizer.from_pretrained(model if model != base else base)
     m = AutoModelForCausalLM.from_pretrained(model, torch_dtype=torch.bfloat16, device_map="auto")
     m.eval()
     text = "The transformer architecture relies on self-attention mechanisms. " * 300
@@ -124,10 +135,12 @@ def main(model: str, label: str, wait_minutes: int, base: str = BASE):
     api, upload_file, _, _ = _hf()
     wait_repo(api, model, wait_minutes)
     kernel = serve_and_eval(model)
+    kernel_base = serve_and_eval(base)  # ancestor's kernels: pass@1 + speedup baseline
     ppl = ppl_arm(model)
-    base_ppl = ppl_arm(base)
+    base_ppl = ppl_arm(base, base)
     base_ppl = {**base_ppl, "model": base}
     res = {"label": label, "base": base, "produced": {**kernel, **ppl}, "ancestor_base_ppl": base_ppl,
+           "ancestor_kernel": kernel_base,
            "ppl_ratio_produced_over_base": ppl["ppl"] / base_ppl["ppl"]}
     upload_file(path_or_fileobj=json.dumps(res, indent=1).encode(),
                 path_in_repo=f"h2h_{label}.json", repo_id=OUT_DATASET, repo_type="dataset",
