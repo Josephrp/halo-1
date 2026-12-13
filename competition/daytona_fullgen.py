@@ -192,7 +192,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
                 fh.write(json.dumps(row) + "\n")
             n_done += len(grp)
             fh.flush()
-            if n_done % 200 < batch:
+            if n_done % 400 < batch:
                 try:
                     upload_file(path_or_fileobj=out_path.read_bytes(), path_in_repo=partial_name,
                                 repo_id=repo, repo_type="dataset",
