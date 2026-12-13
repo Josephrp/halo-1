@@ -25,16 +25,26 @@ def load(model: str):
     from huggingface_hub import HfApi
     from peft import PeftModel
 
-    is_adapter = any(f == "adapter_config.json" for f in HfApi().list_repo_files(model, repo_type="model"))
-    if is_adapter:
+    files = HfApi().list_repo_files(model, repo_type="model")
+    subfolder = None
+    if "adapter_config.json" in files:
+        pass
+    else:
+        # checkpoint-only SFT repos (no root adapter_config.json): use the highest checkpoint-*
+        ckpts = sorted((f for f in files if f.startswith("checkpoint-") and f.endswith("/adapter_config.json")),
+                       key=lambda f: int(f.split("checkpoint-")[1].split("/")[0]))
+        if ckpts:
+            subfolder = ckpts[-1].rsplit("/", 1)[0]
+    if subfolder is not None or "adapter_config.json" in files:
         import json as _json
         from huggingface_hub import hf_hub_download
 
-        cfg = _json.loads(open(hf_hub_download(model, "adapter_config.json", repo_type="model")).read())
+        cfg = _json.loads(open(hf_hub_download(model, "adapter_config.json", subfolder=subfolder,
+                                              repo_type="model")).read())
         base = cfg["base_model_name_or_path"]
         tok = AutoTokenizer.from_pretrained(base)  # adapter repos ship no tokenizer files
         m = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16, device_map="auto")
-        m = PeftModel.from_pretrained(m, model)
+        m = PeftModel.from_pretrained(m, model, subfolder=subfolder)
         m = m.merge_and_unload()
     else:
         tok = AutoTokenizer.from_pretrained(model)
