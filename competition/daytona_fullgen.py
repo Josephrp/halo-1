@@ -303,7 +303,11 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     log.info("ppl full=%.4f base=%.4f ratio=%.5f", ppl_full, ppl_base, ppl_full / ppl_base)
 
     api.create_repo(repo_id=out_repo, exist_ok=True)
-    model.push_to_hub(out_repo, safe_serialization=True)
+    try:
+        model.push_to_hub(out_repo, safe_serialization=True)
+    except TypeError:
+        # older huggingface_hub: push_to_hub() has no safe_serialization kwarg
+        model.push_to_hub(out_repo)
     tok.push_to_hub(out_repo)
     upload_file(path_or_fileobj=json.dumps({"n_blocks_written": n_written, "n_unique": len(decoded),
                                             "ppl_full": ppl_full, "ppl_base": ppl_base,
