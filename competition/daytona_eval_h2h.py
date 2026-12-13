@@ -120,13 +120,14 @@ def ppl_arm(model: str) -> dict:
     return {"model": model, "ppl": math.exp(sum(losses) / max(1, sum(weights)))}
 
 
-def main(model: str, label: str, wait_minutes: int):
+def main(model: str, label: str, wait_minutes: int, base: str = BASE):
     api, upload_file, _, _ = _hf()
     wait_repo(api, model, wait_minutes)
     kernel = serve_and_eval(model)
     ppl = ppl_arm(model)
-    base_ppl = ppl_arm(BASE)
-    res = {"label": label, "produced": {**kernel, **ppl}, "ancestor_base_ppl": base_ppl,
+    base_ppl = ppl_arm(base)
+    base_ppl = {**base_ppl, "model": base}
+    res = {"label": label, "base": base, "produced": {**kernel, **ppl}, "ancestor_base_ppl": base_ppl,
            "ppl_ratio_produced_over_base": ppl["ppl"] / base_ppl["ppl"]}
     upload_file(path_or_fileobj=json.dumps(res, indent=1).encode(),
                 path_in_repo=f"h2h_{label}.json", repo_id=OUT_DATASET, repo_type="dataset",
@@ -141,5 +142,6 @@ if __name__ == "__main__":
     ap.add_argument("--model", required=True)
     ap.add_argument("--label", required=True)
     ap.add_argument("--wait-minutes", type=int, default=360)
+    ap.add_argument("--base", default=BASE, help="ancestor base model for the h2h comparison")
     a = ap.parse_args()
-    print(json.dumps(main(a.model, a.label, a.wait_minutes), indent=1)[:2000])
+    print(json.dumps(main(a.model, a.label, a.wait_minutes, a.base), indent=1)[:2000])
