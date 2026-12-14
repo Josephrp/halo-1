@@ -70,3 +70,15 @@ Every produced model is compared against the **correct per-family ancestor** (it
 7. **(75–90 s)** Final card: repo names + headline numbers + "White Circle Halo Competition — ft-hf track". End on the two pens drawing a new cube from scratch.
 
 **Visual style:** dark background, neon cyan (F bits) + orange (W sparks), monospace code rain for the F arm, waveform/speed lines for the W arm. **Music:** single rising synth pulse, drop at the 3.2× reveal.
+
+## 8. Pipeline diagram & implications
+
+![pipeline](docs/pipeline.svg)
+
+**Why this is different from ordinary fine-tuning.** Standard SFT changes how a model *answers*; our adapters change what the model *is* — its parameters and its kernels. Three implications:
+
+1. **The generated bits provably make sense.** Stats-prompt mode keeps emitted bits well-formed (~100% parse rate), and the materialized F-only models score perplexity ratio ≈ 1.0001 vs their ancestor — the emitted bits are valid weights, not noise. They even add signal: MMLU +0.010 (Qwen3-4B, gemma-4-E2B).
+2. **The generated kernels are real code, measured.** They are compiled and benchmarked on GPU: pass@1 1.000 on a 24-case holdout with 3.21× mean speedup over the base model's own generations (0.375 pass@1, 0.99×).
+3. **The technique scales to a whole model.** Full Luciole-1B — every one of its 1,282 weight blocks F-generated and materialized — reaches ppl ratio **0.848** and MMLU **+0.063** vs its ancestor, and the 20% partial checkpoint already scores 0.847, so the gain is not a tail-end artifact. A full 1B model was materialized in ~12 h on 8× RTX-4090 pods (~$60–90 total) with resumable HF shards.
+
+Together: a small adapter can act as a *fabrication pen* for models — writing both the weights and the code of a better-performing model.

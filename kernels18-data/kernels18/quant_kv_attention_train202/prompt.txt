@@ -1,0 +1,20 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Attention with int4-block-quantized K and V caches (one scalar scale per block of rows); dequantize K,V then scaled dot-product attention.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    q, kc, ks, vc, vs, block = data
+    seq, head_dim = q.shape
+    sb = (seq // block) * block
+    kb = sb // block
+    k = (kc[:sb].to(q.dtype).reshape(kb, block, head_dim) * ks[:kb]).reshape(sb, head_dim)
+    v = (vc[:sb].to(q.dtype).reshape(kb, block, head_dim) * vs[:kb]).reshape(sb, head_dim)
+    scores = (q[:sb] @ k.T) / (head_dim ** 0.5)
+    return torch.softmax(scores, dim=-1) @ v
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

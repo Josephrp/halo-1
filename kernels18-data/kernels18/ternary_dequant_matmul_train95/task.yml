@@ -1,0 +1,56 @@
+benchmarks:
+- block: 64
+  k: 128
+  m: 131072
+  n: 1024
+  seed: 101821
+- block: 64
+  k: 64
+  m: 65536
+  n: 512
+  seed: 102459
+- block: 64
+  k: 32
+  m: 32768
+  n: 256
+  seed: 103558
+- block: 64
+  k: 16
+  m: 16384
+  n: 128
+  seed: 104867
+config:
+  main: eval.py
+description: 'LittleBit-style 1.58-bit weight: codes in {-1,0,1} with per-block-row
+  fp32 scales; dequantize and compute x @ W.'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- block: 64
+  k: 128
+  m: 131072
+  n: 1024
+  seed: 1821
+- block: 64
+  k: 64
+  m: 65536
+  n: 512
+  seed: 2459
+- block: 64
+  k: 32
+  m: 32768
+  n: 256
+  seed: 3558
+- block: 64
+  k: 16
+  m: 16384
+  n: 128
+  seed: 4867

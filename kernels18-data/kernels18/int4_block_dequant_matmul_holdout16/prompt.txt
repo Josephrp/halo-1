@@ -1,0 +1,22 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Dequantize a block-quantized weight (int8 codes + fp32 per-block-row scales, our ws int{bits}/block{block} format with pinning) and compute x @ W.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, codes, scales, bits, block, pin = data
+    k = x.shape[1]
+    k2 = (k // block) * block
+    kb = k2 // block
+    levels = 2 ** (bits - 1)
+    c = codes[:k2].to(x.dtype)
+    if pin:
+        c = torch.clamp(c, -levels + 1, levels - 2)
+    w = (c.reshape(kb, block, -1) * scales[:kb].unsqueeze(1)).reshape(k2, -1)
+    return x[:, :k2] @ w
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

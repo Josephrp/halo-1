@@ -1,0 +1,40 @@
+benchmarks:
+- eps: 1.0e-05
+  seed: 101377
+  size: 4096
+- eps: 1.0e-05
+  seed: 102268
+  size: 2048
+- eps: 1.0e-05
+  seed: 103945
+  size: 1024
+- eps: 1.0e-05
+  seed: 104522
+  size: 512
+config:
+  main: eval.py
+description: 'RMS normalization of a vector (the norm used by gpt-oss): x / sqrt(mean(x^2)
+  + eps) * w.'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- eps: 1.0e-05
+  seed: 1377
+  size: 4096
+- eps: 1.0e-05
+  seed: 2268
+  size: 2048
+- eps: 1.0e-05
+  seed: 3945
+  size: 1024
+- eps: 1.0e-05
+  seed: 4522
+  size: 512

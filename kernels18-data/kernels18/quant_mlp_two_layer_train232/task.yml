@@ -1,0 +1,56 @@
+benchmarks:
+- block: 128
+  k: 512
+  m: 131072
+  n: 2097152
+  seed: 101801
+- block: 128
+  k: 256
+  m: 65536
+  n: 1048576
+  seed: 102750
+- block: 128
+  k: 128
+  m: 32768
+  n: 524288
+  seed: 103171
+- block: 128
+  k: 64
+  m: 16384
+  n: 262144
+  seed: 104001
+config:
+  main: eval.py
+description: 'Two-layer MLP with both weights block-quantized (int4 codes + per-block-row
+  fp32 scales): silu(x @ W1_dequant) @ W2_dequant.'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- block: 128
+  k: 512
+  m: 131072
+  n: 2097152
+  seed: 1801
+- block: 128
+  k: 256
+  m: 65536
+  n: 1048576
+  seed: 2750
+- block: 128
+  k: 128
+  m: 32768
+  n: 524288
+  seed: 3171
+- block: 128
+  k: 64
+  m: 16384
+  n: 262144
+  seed: 4001

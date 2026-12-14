@@ -1,0 +1,21 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Two-layer MLP with both weights block-quantized (int4 codes + per-block-row fp32 scales): silu(x @ W1_dequant) @ W2_dequant.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, c1, s1, c2, s2, block = data
+    k = x.shape[1]
+    n = c1.shape[1]
+    k2 = (k // block) * block
+    n2 = (n // block) * block
+    w1 = (c1[:k2].to(x.dtype).reshape(k2 // block, block, n) * s1[: k2 // block].unsqueeze(1)).reshape(k2, n)
+    w2 = (c2[:n2].to(x.dtype).reshape(n2 // block, block, k) * s2[: n2 // block].unsqueeze(1)).reshape(n2, k)
+    a = torch.nn.functional.silu(x[:, :k2] @ w1)[:, :n2]
+    return a @ w2
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

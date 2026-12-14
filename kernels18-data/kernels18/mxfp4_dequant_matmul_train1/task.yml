@@ -1,0 +1,48 @@
+benchmarks:
+- k: 64
+  m: 32
+  n: 32768
+  seed: 101533
+- k: 32
+  m: 16
+  n: 16384
+  seed: 102410
+- k: 16
+  m: 8
+  n: 8192
+  seed: 103011
+- k: 8
+  m: 8
+  n: 4096
+  seed: 104374
+config:
+  main: eval.py
+description: Dequantize an MXFP4 weight (uint8 e2m1 blocks of 16 + uint8 e4m3 scales,
+  groups of 32 along k; gpt-oss MoE format) and compute x @ W.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- k: 64
+  m: 32
+  n: 32768
+  seed: 1533
+- k: 32
+  m: 16
+  n: 16384
+  seed: 2410
+- k: 16
+  m: 8
+  n: 8192
+  seed: 3011
+- k: 8
+  m: 8
+  n: 4096
+  seed: 4374

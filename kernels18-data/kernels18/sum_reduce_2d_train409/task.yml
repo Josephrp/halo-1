@@ -1,0 +1,47 @@
+benchmarks:
+- cols: 512
+  dim: 0
+  rows: 32768
+  seed: 101619
+- cols: 256
+  dim: 0
+  rows: 16384
+  seed: 102041
+- cols: 128
+  dim: 0
+  rows: 8192
+  seed: 103303
+- cols: 64
+  dim: 0
+  rows: 4096
+  seed: 104127
+config:
+  main: eval.py
+description: Sum reduction of a matrix along one dimension.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- cols: 512
+  dim: 0
+  rows: 32768
+  seed: 1619
+- cols: 256
+  dim: 0
+  rows: 16384
+  seed: 2041
+- cols: 128
+  dim: 0
+  rows: 8192
+  seed: 3303
+- cols: 64
+  dim: 0
+  rows: 4096
+  seed: 4127

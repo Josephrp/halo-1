@@ -1,0 +1,16 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: INT8 activation-quantized GEMM: fake-quantize x per row (amax/127 scale) then compute x_dequant @ W.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, w = data
+    s = torch.clamp(x.abs().max(dim=1, keepdim=True).values / 127.0, min=1e-8)
+    xq = torch.clamp(torch.round(x / s), -127, 127)
+    return (xq * s) @ w
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

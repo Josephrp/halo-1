@@ -1,0 +1,57 @@
+benchmarks:
+- block: 32
+  k: 256
+  m: 131072
+  n: 8192
+  seed: 101142
+- block: 32
+  k: 128
+  m: 65536
+  n: 4096
+  seed: 102509
+- block: 32
+  k: 64
+  m: 32768
+  n: 2048
+  seed: 103963
+- block: 32
+  k: 32
+  m: 16384
+  n: 1024
+  seed: 104145
+config:
+  main: eval.py
+description: 4-bit codes packed two-per-uint8 (high nibble = even k, low = odd k;
+  real byte savings) + per-block-row fp32 scales; unpack, dequantize, compute x @
+  W.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- block: 32
+  k: 256
+  m: 131072
+  n: 8192
+  seed: 1142
+- block: 32
+  k: 128
+  m: 65536
+  n: 4096
+  seed: 2509
+- block: 32
+  k: 64
+  m: 32768
+  n: 2048
+  seed: 3963
+- block: 32
+  k: 32
+  m: 16384
+  n: 1024
+  seed: 4145

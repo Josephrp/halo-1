@@ -1,0 +1,39 @@
+benchmarks:
+- eps: 0.001
+  seed: 101158
+  size: 2048
+- eps: 0.001
+  seed: 102304
+  size: 1024
+- eps: 0.001
+  seed: 103036
+  size: 512
+- eps: 0.001
+  seed: 104897
+  size: 256
+config:
+  main: eval.py
+description: Layer normalization over a vector with learned weight and bias.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- eps: 0.001
+  seed: 1158
+  size: 2048
+- eps: 0.001
+  seed: 2304
+  size: 1024
+- eps: 0.001
+  seed: 3036
+  size: 512
+- eps: 0.001
+  seed: 4897
+  size: 256

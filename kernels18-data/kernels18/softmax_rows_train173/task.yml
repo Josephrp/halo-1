@@ -1,0 +1,39 @@
+benchmarks:
+- dim: 0
+  seed: 101008
+  size: 1024
+- dim: 0
+  seed: 102719
+  size: 512
+- dim: 0
+  seed: 103690
+  size: 256
+- dim: 0
+  seed: 104233
+  size: 128
+config:
+  main: eval.py
+description: Row/column softmax of a square matrix.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- dim: 0
+  seed: 1008
+  size: 1024
+- dim: 0
+  seed: 2719
+  size: 512
+- dim: 0
+  seed: 3690
+  size: 256
+- dim: 0
+  seed: 4233
+  size: 128

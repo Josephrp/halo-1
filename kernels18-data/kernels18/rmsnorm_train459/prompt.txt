@@ -1,0 +1,14 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: RMS normalization of a vector (the norm used by gpt-oss): x / sqrt(mean(x^2) + eps) * w.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, w, eps = data
+    return x / torch.sqrt(torch.mean(x * x) + eps) * w
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

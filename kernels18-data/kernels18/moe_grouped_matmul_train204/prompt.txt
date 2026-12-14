@@ -1,0 +1,14 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Grouped batched GEMM over MoE experts (gpt-oss style): x (e, m, k) @ w (e, k, n) -> (e, m, n).
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, w = data
+    return torch.bmm(x, w)
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

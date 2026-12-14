@@ -1,0 +1,39 @@
+benchmarks:
+- approximate: tanh
+  seed: 101790
+  size: 32768
+- approximate: tanh
+  seed: 102035
+  size: 16384
+- approximate: tanh
+  seed: 103705
+  size: 8192
+- approximate: tanh
+  seed: 104190
+  size: 4096
+config:
+  main: eval.py
+description: GELU activation (exact or tanh approximation) on a vector.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- approximate: tanh
+  seed: 1790
+  size: 32768
+- approximate: tanh
+  seed: 2035
+  size: 16384
+- approximate: tanh
+  seed: 3705
+  size: 8192
+- approximate: tanh
+  seed: 4190
+  size: 4096

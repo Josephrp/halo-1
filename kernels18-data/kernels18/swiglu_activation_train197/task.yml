@@ -1,0 +1,39 @@
+benchmarks:
+- cols: 128
+  rows: 131072
+  seed: 101656
+- cols: 64
+  rows: 65536
+  seed: 102029
+- cols: 32
+  rows: 32768
+  seed: 103591
+- cols: 16
+  rows: 16384
+  seed: 104780
+config:
+  main: eval.py
+description: 'SwiGLU gating of two matrices (the gpt-oss MLP gate): silu(a) * b elementwise.'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- cols: 128
+  rows: 131072
+  seed: 1656
+- cols: 64
+  rows: 65536
+  seed: 2029
+- cols: 32
+  rows: 32768
+  seed: 3591
+- cols: 16
+  rows: 16384
+  seed: 4780

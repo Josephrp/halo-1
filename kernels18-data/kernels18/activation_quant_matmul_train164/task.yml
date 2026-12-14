@@ -1,0 +1,48 @@
+benchmarks:
+- k: 32
+  m: 4096
+  n: 4194304
+  seed: 101447
+- k: 16
+  m: 2048
+  n: 2097152
+  seed: 102213
+- k: 8
+  m: 1024
+  n: 1048576
+  seed: 103096
+- k: 8
+  m: 512
+  n: 524288
+  seed: 104320
+config:
+  main: eval.py
+description: 'INT8 activation-quantized GEMM: fake-quantize x per row (amax/127 scale)
+  then compute x_dequant @ W.'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- k: 32
+  m: 4096
+  n: 4194304
+  seed: 1447
+- k: 16
+  m: 2048
+  n: 2097152
+  seed: 2213
+- k: 8
+  m: 1024
+  n: 1048576
+  seed: 3096
+- k: 8
+  m: 512
+  n: 524288
+  seed: 4320

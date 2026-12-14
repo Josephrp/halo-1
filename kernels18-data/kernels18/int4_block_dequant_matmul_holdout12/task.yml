@@ -1,0 +1,72 @@
+benchmarks:
+- bits: 8
+  block: 128
+  k: 32
+  m: 32768
+  n: 1024
+  pin: 1
+  seed: 101940
+- bits: 8
+  block: 128
+  k: 16
+  m: 16384
+  n: 512
+  pin: 1
+  seed: 102153
+- bits: 8
+  block: 128
+  k: 8
+  m: 8192
+  n: 256
+  pin: 1
+  seed: 103141
+- bits: 8
+  block: 128
+  k: 8
+  m: 4096
+  n: 128
+  pin: 1
+  seed: 104428
+config:
+  main: eval.py
+description: Dequantize a block-quantized weight (int8 codes + fp32 per-block-row
+  scales, our ws int{bits}/block{block} format with pinning) and compute x @ W.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- bits: 8
+  block: 128
+  k: 32
+  m: 32768
+  n: 1024
+  pin: 1
+  seed: 1940
+- bits: 8
+  block: 128
+  k: 16
+  m: 16384
+  n: 512
+  pin: 1
+  seed: 2153
+- bits: 8
+  block: 128
+  k: 8
+  m: 8192
+  n: 256
+  pin: 1
+  seed: 3141
+- bits: 8
+  block: 128
+  k: 8
+  m: 4096
+  n: 128
+  pin: 1
+  seed: 4428

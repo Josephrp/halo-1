@@ -1,0 +1,40 @@
+benchmarks:
+- head_dim: 64
+  seed: 101654
+  seq: 256
+- head_dim: 32
+  seed: 102526
+  seq: 128
+- head_dim: 16
+  seed: 103774
+  seq: 64
+- head_dim: 8
+  seed: 104993
+  seq: 32
+config:
+  main: eval.py
+description: Apply rotary position embeddings (theta=150000, as in gpt-oss) to q and
+  k of shape (seq, head_dim).
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- head_dim: 64
+  seed: 1654
+  seq: 256
+- head_dim: 32
+  seed: 2526
+  seq: 128
+- head_dim: 16
+  seed: 3774
+  seq: 64
+- head_dim: 8
+  seed: 4993
+  seq: 32

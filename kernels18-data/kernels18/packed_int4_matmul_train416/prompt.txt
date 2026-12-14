@@ -1,0 +1,22 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: 4-bit codes packed two-per-uint8 (high nibble = even k, low = odd k; real byte savings) + per-block-row fp32 scales; unpack, dequantize, compute x @ W.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, packed, scales, block = data
+    k = x.shape[1]
+    k2 = (k // block) * block
+    kb = k2 // block
+    p = packed[: k2 // 2]
+    hi = (p >> 4).to(x.dtype) - 8.0
+    lo = (p & 0xF).to(x.dtype) - 8.0
+    w = torch.stack((hi, lo), dim=2).reshape(k2, -1)
+    w = (w.reshape(kb, block, -1) * scales[:kb].unsqueeze(1)).reshape(k2, -1)
+    return x[:, :k2] @ w
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

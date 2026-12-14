@@ -1,0 +1,24 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Dequantize an MXFP4 weight (uint8 e2m1 blocks of 16 + uint8 e4m3 scales, groups of 32 along k; gpt-oss MoE format) and compute x @ W.
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    x, blocks, scales = data
+    k = x.shape[1]
+    kb = k // 32
+    e2m1 = torch.tensor([0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, -0.0, -0.5, -1.0, -1.5, -2.0, -3.0, -4.0, -6.0], device=x.device, dtype=x.dtype)
+    b = blocks[:kb].to(torch.long)
+    s = scales[:kb].to(torch.long)
+    sign = torch.where((s & 0x80) != 0, -1.0, 1.0)
+    exp = (s >> 3) & 0xF
+    man = s & 0x7
+    scale = torch.where(exp == 0, (man / 8.0) * (2.0 ** -6), (1.0 + man / 8.0) * (2.0 ** (exp - 7))) * sign
+    w = (e2m1[b] * scale.unsqueeze(-1)).permute(0, 2, 1).reshape(kb * 32, -1)
+    return x[:, : kb * 32] @ w
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

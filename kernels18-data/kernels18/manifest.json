@@ -1,0 +1,5523 @@
+{
+  "train": [
+    {
+      "case": "packed_int4_matmul_train0",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 32768,
+        "n": 128,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train1",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32,
+        "n": 32768,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train2",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 2048
+      }
+    },
+    {
+      "case": "matmul_tiled_train3",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 16777216,
+        "n": 4096,
+        "k": 512
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train4",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32768,
+        "n": 512,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train5",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train6",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 1024,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train7",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 32768
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train8",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 128,
+        "n": 131072,
+        "k": 1024
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train9",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 2097152,
+        "cols": 8
+      }
+    },
+    {
+      "case": "quant_kv_attention_train10",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 262144,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train11",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 16384
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train12",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 2097152,
+        "n": 8192,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train13",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 262144,
+        "n": 16384,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train14",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 1024,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train15",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 131072,
+        "n": 256,
+        "k": 128
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train16",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 2048,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train17",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 512,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train18",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "matmul_tiled_train19",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16777216,
+        "n": 128,
+        "k": 256
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train20",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16384,
+        "n": 16777216,
+        "k": 512
+      }
+    },
+    {
+      "case": "swiglu_activation_train21",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 8388608,
+        "cols": 2
+      }
+    },
+    {
+      "case": "rope_apply_train22",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 262144,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train23",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 131072
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train24",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 1048576,
+        "n": 2097152,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train25",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 256,
+        "cols": 16384
+      }
+    },
+    {
+      "case": "quant_kv_attention_train26",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 8192,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train27",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train28",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 1024,
+        "n": 16384,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train29",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "m": 262144,
+        "n": 4096,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train30",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train31",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 8192,
+        "n": 65536,
+        "k": 64
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train32",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 4194304,
+        "n": 16777216,
+        "k": 256
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train33",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 262144,
+        "n": 4194304,
+        "k": 256
+      }
+    },
+    {
+      "case": "layernorm_train34",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "matmul_tiled_train35",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 8192,
+        "n": 8388608,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train36",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 8192,
+        "n": 524288,
+        "k": 256
+      }
+    },
+    {
+      "case": "swiglu_activation_train37",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 262144,
+        "cols": 64
+      }
+    },
+    {
+      "case": "rope_apply_train38",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 131072,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train39",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 16384
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train40",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 16777216,
+        "n": 2048,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train41",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "rows": 2048,
+        "cols": 8192
+      }
+    },
+    {
+      "case": "quant_kv_attention_train42",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 32,
+        "seq": 1048576,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train43",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 16384
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train44",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 4194304,
+        "n": 512,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train45",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 2048,
+        "n": 65536,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train46",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 2048,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train47",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 16384,
+        "n": 65536,
+        "k": 512
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train48",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 65536,
+        "n": 4194304,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train49",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32,
+        "n": 2048,
+        "k": 256
+      }
+    },
+    {
+      "case": "layernorm_train50",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "matmul_tiled_train51",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16777216,
+        "n": 8388608,
+        "k": 2048
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train52",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 524288,
+        "n": 4096,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train53",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 1048576,
+        "cols": 16
+      }
+    },
+    {
+      "case": "rope_apply_train54",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 2097152,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train55",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 8388608
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train56",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 1024,
+        "n": 512,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train57",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 8388608,
+        "cols": 2
+      }
+    },
+    {
+      "case": "quant_kv_attention_train58",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 128,
+        "seq": 64,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train59",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train60",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 4096,
+        "n": 262144,
+        "k": 32
+      }
+    },
+    {
+      "case": "softmax_rows_train61",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 65536,
+        "n": 2048,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train62",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 32768,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train63",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 8192,
+        "n": 128,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train64",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 32768,
+        "n": 4194304,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train65",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 65536,
+        "n": 262144,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train66",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 131072
+      }
+    },
+    {
+      "case": "matmul_tiled_train67",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 8192,
+        "n": 128,
+        "k": 32
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train68",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 1024,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train69",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 1048576,
+        "cols": 16
+      }
+    },
+    {
+      "case": "rope_apply_train70",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 256,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train71",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 262144
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train72",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 16777216,
+        "n": 131072,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train73",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 1024,
+        "cols": 512
+      }
+    },
+    {
+      "case": "quant_kv_attention_train74",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 64,
+        "seq": 262144,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train75",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 4096
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train76",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 32,
+        "m": 128,
+        "n": 64,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train77",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "m": 65536,
+        "n": 32768,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train78",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 16,
+        "seq": 64,
+        "head_dim": 16
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train79",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 16777216,
+        "n": 524288,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train80",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 8388608,
+        "n": 8388608,
+        "k": 1024
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train81",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 512,
+        "n": 16777216,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train82",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 2048
+      }
+    },
+    {
+      "case": "matmul_tiled_train83",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8192,
+        "n": 32,
+        "k": 64
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train84",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 524288,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "swiglu_activation_train85",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 262144,
+        "cols": 64
+      }
+    },
+    {
+      "case": "rope_apply_train86",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 2048,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train87",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 2097152
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train88",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 128,
+        "n": 65536,
+        "k": 1024
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train89",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 131072,
+        "cols": 128
+      }
+    },
+    {
+      "case": "quant_kv_attention_train90",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 32,
+        "seq": 16384,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train91",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 2048
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train92",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 128,
+        "n": 16777216,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train93",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 1024,
+        "n": 2048,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train94",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 32,
+        "seq": 524288,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train95",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 131072,
+        "n": 1024,
+        "k": 128
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train96",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 2048,
+        "n": 8388608,
+        "k": 256
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train97",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2048,
+        "n": 512,
+        "k": 32
+      }
+    },
+    {
+      "case": "layernorm_train98",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "matmul_tiled_train99",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 8192,
+        "n": 4194304,
+        "k": 2048
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train100",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16384,
+        "n": 8388608,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train101",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 256,
+        "cols": 65536
+      }
+    },
+    {
+      "case": "rope_apply_train102",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 4194304,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train103",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 2048
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train104",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 131072,
+        "n": 512,
+        "k": 64
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train105",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 8192,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "quant_kv_attention_train106",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 64,
+        "seq": 65536,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train107",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 131072
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train108",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 8192,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "softmax_rows_train109",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 131072,
+        "n": 4096,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train110",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 524288,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train111",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 131072,
+        "n": 65536,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train112",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 512,
+        "n": 2048,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train113",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 512,
+        "n": 16384,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train114",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 2048
+      }
+    },
+    {
+      "case": "matmul_tiled_train115",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2097152,
+        "n": 16777216,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train116",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32768,
+        "n": 131072,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train117",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train118",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 16777216,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train119",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 131072
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train120",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 1048576,
+        "n": 16777216,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train121",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 16777216,
+        "cols": 1
+      }
+    },
+    {
+      "case": "quant_kv_attention_train122",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 32,
+        "seq": 8192,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train123",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 1024
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train124",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 16777216,
+        "n": 2097152,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train125",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 1024,
+        "n": 262144,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train126",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 4096,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train127",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 4096,
+        "n": 2097152,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train128",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 64,
+        "n": 1024,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train129",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8388608,
+        "n": 1024,
+        "k": 32
+      }
+    },
+    {
+      "case": "layernorm_train130",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 16384
+      }
+    },
+    {
+      "case": "matmul_tiled_train131",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 262144,
+        "n": 16384,
+        "k": 256
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train132",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 1024,
+        "n": 65536,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train133",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 512,
+        "cols": 16384
+      }
+    },
+    {
+      "case": "rope_apply_train134",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 524288,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train135",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train136",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 32,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train137",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 16384,
+        "cols": 1024
+      }
+    },
+    {
+      "case": "quant_kv_attention_train138",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 4096,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train139",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train140",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 262144,
+        "n": 262144,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train141",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 16384,
+        "n": 16384,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train142",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 16,
+        "seq": 512,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train143",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 1024,
+        "n": 1024,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train144",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 131072,
+        "n": 8192,
+        "k": 256
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train145",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2097152,
+        "n": 128,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train146",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 262144
+      }
+    },
+    {
+      "case": "matmul_tiled_train147",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 512,
+        "n": 2097152,
+        "k": 32
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train148",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16777216,
+        "n": 512,
+        "k": 64
+      }
+    },
+    {
+      "case": "swiglu_activation_train149",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 16777216,
+        "cols": 1
+      }
+    },
+    {
+      "case": "rope_apply_train150",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 256,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train151",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 131072
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train152",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 512,
+        "n": 2048,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train153",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "quant_kv_attention_train154",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 32,
+        "seq": 1024,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train155",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train156",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 32,
+        "m": 16777216,
+        "n": 32,
+        "k": 512
+      }
+    },
+    {
+      "case": "softmax_rows_train157",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 1024,
+        "n": 2048,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train158",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 524288,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train159",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 32768,
+        "n": 8192,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train160",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 256,
+        "n": 16777216,
+        "k": 128
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train161",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 128,
+        "n": 131072,
+        "k": 128
+      }
+    },
+    {
+      "case": "layernorm_train162",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 4096
+      }
+    },
+    {
+      "case": "matmul_tiled_train163",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 4194304,
+        "n": 128,
+        "k": 128
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train164",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4096,
+        "n": 4194304,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train165",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 262144,
+        "cols": 64
+      }
+    },
+    {
+      "case": "rope_apply_train166",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 16777216,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train167",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 16384
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train168",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 1048576,
+        "n": 2048,
+        "k": 256
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train169",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 16777216,
+        "cols": 1
+      }
+    },
+    {
+      "case": "quant_kv_attention_train170",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 32,
+        "seq": 524288,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train171",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 524288
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train172",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 128,
+        "n": 131072,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train173",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 8192,
+        "n": 16384,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train174",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 256,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train175",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 16777216,
+        "n": 1048576,
+        "k": 512
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train176",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 32768,
+        "n": 262144,
+        "k": 256
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train177",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2097152,
+        "n": 8388608,
+        "k": 256
+      }
+    },
+    {
+      "case": "layernorm_train178",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 131072
+      }
+    },
+    {
+      "case": "matmul_tiled_train179",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 2097152,
+        "n": 8192,
+        "k": 2048
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train180",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 4096,
+        "n": 512,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train181",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train182",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 4194304,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train183",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 4194304
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train184",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 2097152,
+        "n": 262144,
+        "k": 32
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train185",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "rows": 16777216,
+        "cols": 1
+      }
+    },
+    {
+      "case": "quant_kv_attention_train186",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 64,
+        "seq": 2048,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train187",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 1024
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train188",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 4096,
+        "n": 1024,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train189",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 4096,
+        "n": 4096,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train190",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 32768,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train191",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 1024,
+        "n": 128,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train192",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 8192,
+        "n": 262144,
+        "k": 256
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train193",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 512,
+        "n": 64,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train194",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 2097152
+      }
+    },
+    {
+      "case": "matmul_tiled_train195",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 65536,
+        "n": 65536,
+        "k": 512
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train196",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 32768,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train197",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 131072,
+        "cols": 128
+      }
+    },
+    {
+      "case": "rope_apply_train198",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 64,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train199",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train200",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 262144,
+        "n": 4096,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train201",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 512,
+        "cols": 32768
+      }
+    },
+    {
+      "case": "quant_kv_attention_train202",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 8388608,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train203",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train204",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 262144,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "softmax_rows_train205",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 4096,
+        "n": 131072,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train206",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 524288,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train207",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 8388608,
+        "n": 1024,
+        "k": 128
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train208",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 1048576,
+        "n": 256,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train209",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 1024,
+        "n": 64,
+        "k": 256
+      }
+    },
+    {
+      "case": "layernorm_train210",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 2048
+      }
+    },
+    {
+      "case": "matmul_tiled_train211",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 64,
+        "n": 8192,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train212",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 65536,
+        "n": 2048,
+        "k": 64
+      }
+    },
+    {
+      "case": "swiglu_activation_train213",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 512,
+        "cols": 32768
+      }
+    },
+    {
+      "case": "rope_apply_train214",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 4194304,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train215",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 262144
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train216",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 1048576,
+        "n": 1024,
+        "k": 256
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train217",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "quant_kv_attention_train218",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 32,
+        "seq": 2048,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train219",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train220",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 1048576,
+        "n": 1024,
+        "k": 32
+      }
+    },
+    {
+      "case": "softmax_rows_train221",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 4096,
+        "n": 4096,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train222",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 8192,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train223",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 512,
+        "n": 128,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train224",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 1048576,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train225",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2048,
+        "n": 4096,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train226",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "matmul_tiled_train227",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 2097152,
+        "n": 1048576,
+        "k": 2048
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train228",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 1048576,
+        "n": 2097152,
+        "k": 512
+      }
+    },
+    {
+      "case": "swiglu_activation_train229",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train230",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 8388608,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train231",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 16384
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train232",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 131072,
+        "n": 2097152,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train233",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 4194304,
+        "cols": 4
+      }
+    },
+    {
+      "case": "quant_kv_attention_train234",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 64,
+        "seq": 2097152,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train235",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train236",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 4194304,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train237",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 262144,
+        "n": 131072,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train238",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 16384,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train239",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 4194304,
+        "n": 32768,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train240",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 4096,
+        "n": 1048576,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train241",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 16384,
+        "n": 1024,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train242",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 2097152
+      }
+    },
+    {
+      "case": "matmul_tiled_train243",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 8192,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train244",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16777216,
+        "n": 4194304,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train245",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 8192,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "rope_apply_train246",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 4194304,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train247",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 65536
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train248",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 1048576,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train249",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 4096,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "quant_kv_attention_train250",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 32,
+        "seq": 512,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train251",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 131072
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train252",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 4096,
+        "n": 2097152,
+        "k": 256
+      }
+    },
+    {
+      "case": "softmax_rows_train253",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 32768,
+        "n": 4096,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train254",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 16,
+        "seq": 8388608,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train255",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 8192,
+        "n": 2097152,
+        "k": 512
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train256",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 16777216,
+        "n": 256,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train257",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4194304,
+        "n": 4096,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train258",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 131072
+      }
+    },
+    {
+      "case": "matmul_tiled_train259",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8388608,
+        "n": 262144,
+        "k": 32
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train260",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16777216,
+        "n": 256,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train261",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 4096,
+        "cols": 4096
+      }
+    },
+    {
+      "case": "rope_apply_train262",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 1048576,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train263",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 16777216
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train264",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 524288,
+        "n": 256,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train265",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 512,
+        "cols": 1024
+      }
+    },
+    {
+      "case": "quant_kv_attention_train266",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 32,
+        "seq": 2097152,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train267",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 8388608
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train268",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 4096,
+        "n": 1048576,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train269",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 16384,
+        "n": 4096,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train270",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 16
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train271",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 16384,
+        "n": 2097152,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train272",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 512,
+        "n": 32768,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train273",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 131072,
+        "k": 128
+      }
+    },
+    {
+      "case": "layernorm_train274",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "matmul_tiled_train275",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 8388608,
+        "n": 256,
+        "k": 256
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train276",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16384,
+        "n": 32,
+        "k": 64
+      }
+    },
+    {
+      "case": "swiglu_activation_train277",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 524288,
+        "cols": 32
+      }
+    },
+    {
+      "case": "rope_apply_train278",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 2097152,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train279",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 1048576
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train280",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 512,
+        "n": 8388608,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train281",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "rows": 256,
+        "cols": 32768
+      }
+    },
+    {
+      "case": "quant_kv_attention_train282",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train283",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 2048
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train284",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 2097152,
+        "n": 16777216,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train285",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 131072,
+        "n": 1024,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train286",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 2048,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train287",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 65536,
+        "n": 16777216,
+        "k": 64
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train288",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 128,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train289",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32768,
+        "n": 1024,
+        "k": 512
+      }
+    },
+    {
+      "case": "layernorm_train290",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 524288
+      }
+    },
+    {
+      "case": "matmul_tiled_train291",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 1048576,
+        "n": 16384,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train292",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 16384,
+        "n": 2048,
+        "k": 512
+      }
+    },
+    {
+      "case": "swiglu_activation_train293",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 16777216,
+        "cols": 1
+      }
+    },
+    {
+      "case": "rope_apply_train294",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 8192,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train295",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 65536
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train296",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 2097152,
+        "n": 16777216,
+        "k": 64
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train297",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 8388608,
+        "cols": 2
+      }
+    },
+    {
+      "case": "quant_kv_attention_train298",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 32,
+        "seq": 8388608,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train299",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 131072
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train300",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 16777216,
+        "n": 4194304,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train301",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 131072,
+        "n": 262144,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train302",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 65536,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train303",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 16384,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train304",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 4096,
+        "n": 32768,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train305",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 262144,
+        "n": 16384,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train306",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 2097152
+      }
+    },
+    {
+      "case": "matmul_tiled_train307",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 64,
+        "n": 64,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train308",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8192,
+        "n": 65536,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train309",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 8192,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train310",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 1024,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train311",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 2097152
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train312",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 2048,
+        "n": 8192,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train313",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 1024,
+        "cols": 16384
+      }
+    },
+    {
+      "case": "quant_kv_attention_train314",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 32,
+        "seq": 64,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train315",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 524288
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train316",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 131072,
+        "n": 262144,
+        "k": 512
+      }
+    },
+    {
+      "case": "softmax_rows_train317",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "m": 65536,
+        "n": 1024,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train318",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 8388608,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train319",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 1024,
+        "n": 8192,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train320",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 65536,
+        "n": 8388608,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train321",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4096,
+        "n": 1048576,
+        "k": 32
+      }
+    },
+    {
+      "case": "layernorm_train322",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "matmul_tiled_train323",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 128,
+        "n": 2097152,
+        "k": 512
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train324",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 4194304,
+        "n": 2048,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train325",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 256,
+        "cols": 65536
+      }
+    },
+    {
+      "case": "rope_apply_train326",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train327",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 4194304
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train328",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 256,
+        "n": 32768,
+        "k": 1024
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train329",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 65536,
+        "cols": 256
+      }
+    },
+    {
+      "case": "quant_kv_attention_train330",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 128,
+        "seq": 262144,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train331",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 65536
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train332",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 2048,
+        "n": 65536,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train333",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 16384,
+        "n": 131072,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train334",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 1048576,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train335",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 16384,
+        "n": 64,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train336",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 8192,
+        "n": 65536,
+        "k": 64
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train337",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 1024,
+        "n": 8192,
+        "k": 32
+      }
+    },
+    {
+      "case": "layernorm_train338",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 524288
+      }
+    },
+    {
+      "case": "matmul_tiled_train339",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 32,
+        "n": 32,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train340",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 1048576,
+        "n": 2097152,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train341",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 131072,
+        "cols": 128
+      }
+    },
+    {
+      "case": "rope_apply_train342",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 4096,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train343",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 8192
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train344",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 8388608,
+        "n": 262144,
+        "k": 64
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train345",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 2097152,
+        "cols": 8
+      }
+    },
+    {
+      "case": "quant_kv_attention_train346",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 8192,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train347",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 1048576
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train348",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 32,
+        "m": 512,
+        "n": 131072,
+        "k": 32
+      }
+    },
+    {
+      "case": "softmax_rows_train349",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 1024,
+        "n": 2048,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train350",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 4194304,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train351",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 256,
+        "n": 8192,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train352",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 4096,
+        "n": 1048576,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train353",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 16777216,
+        "n": 32768,
+        "k": 256
+      }
+    },
+    {
+      "case": "layernorm_train354",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 131072
+      }
+    },
+    {
+      "case": "matmul_tiled_train355",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 256,
+        "n": 128,
+        "k": 1024
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train356",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 65536,
+        "n": 64,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train357",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 1048576,
+        "cols": 16
+      }
+    },
+    {
+      "case": "rope_apply_train358",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 256,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train359",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "none",
+        "size": 2097152
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train360",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 256,
+        "n": 8192,
+        "k": 64
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train361",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 2097152,
+        "cols": 8
+      }
+    },
+    {
+      "case": "quant_kv_attention_train362",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 32,
+        "seq": 8192,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train363",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 524288
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train364",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 256,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train365",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 4096,
+        "n": 65536,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train366",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 16,
+        "seq": 2097152,
+        "head_dim": 16
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train367",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 512,
+        "n": 256,
+        "k": 1024
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train368",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 8192,
+        "n": 32,
+        "k": 1024
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train369",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 16777216,
+        "n": 16777216,
+        "k": 128
+      }
+    },
+    {
+      "case": "layernorm_train370",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 16384
+      }
+    },
+    {
+      "case": "matmul_tiled_train371",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 1048576,
+        "n": 2097152,
+        "k": 256
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train372",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 16777216,
+        "n": 16384,
+        "k": 64
+      }
+    },
+    {
+      "case": "swiglu_activation_train373",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 16384,
+        "cols": 1024
+      }
+    },
+    {
+      "case": "rope_apply_train374",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 512,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train375",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train376",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 2048,
+        "n": 4194304,
+        "k": 64
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train377",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "rows": 16384,
+        "cols": 1024
+      }
+    },
+    {
+      "case": "quant_kv_attention_train378",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 32,
+        "seq": 16777216,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train379",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 1024
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train380",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 128,
+        "n": 256,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train381",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 2048,
+        "n": 4096,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train382",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 1048576,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train383",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 64,
+        "n": 16777216,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train384",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 2048,
+        "n": 8388608,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train385",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 262144,
+        "n": 1048576,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train386",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 4096
+      }
+    },
+    {
+      "case": "matmul_tiled_train387",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 512,
+        "n": 128,
+        "k": 128
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train388",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 2048,
+        "n": 512,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train389",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 8192,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "rope_apply_train390",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 131072,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train391",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train392",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 512,
+        "n": 256,
+        "k": 256
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train393",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 8388608,
+        "cols": 2
+      }
+    },
+    {
+      "case": "quant_kv_attention_train394",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 64,
+        "seq": 128,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train395",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 65536
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train396",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 8388608,
+        "n": 512,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train397",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 2048,
+        "n": 16384,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train398",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 16777216,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train399",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 8388608,
+        "n": 128,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train400",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 128,
+        "n": 1024,
+        "k": 1024
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train401",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8388608,
+        "n": 32768,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train402",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 8192
+      }
+    },
+    {
+      "case": "matmul_tiled_train403",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train404",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32768,
+        "n": 32,
+        "k": 1024
+      }
+    },
+    {
+      "case": "swiglu_activation_train405",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 65536,
+        "cols": 256
+      }
+    },
+    {
+      "case": "rope_apply_train406",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 1048576,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train407",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 16384
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train408",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 1024,
+        "n": 16384,
+        "k": 512
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train409",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "quant_kv_attention_train410",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 64,
+        "seq": 4096,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train411",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 65536
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train412",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 32,
+        "m": 131072,
+        "n": 2097152,
+        "k": 256
+      }
+    },
+    {
+      "case": "softmax_rows_train413",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "m": 4096,
+        "n": 262144,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train414",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 16,
+        "seq": 16384,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train415",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 32,
+        "m": 4194304,
+        "n": 131072,
+        "k": 64
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train416",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 32768,
+        "n": 8192,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train417",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 512,
+        "n": 524288,
+        "k": 32
+      }
+    },
+    {
+      "case": "layernorm_train418",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 2097152
+      }
+    },
+    {
+      "case": "matmul_tiled_train419",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float64",
+        "m": 256,
+        "n": 8388608,
+        "k": 64
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train420",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 128,
+        "n": 8192,
+        "k": 256
+      }
+    },
+    {
+      "case": "swiglu_activation_train421",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 32768,
+        "cols": 512
+      }
+    },
+    {
+      "case": "rope_apply_train422",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 262144,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train423",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train424",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 8192,
+        "n": 2097152,
+        "k": 32
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train425",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 4096,
+        "cols": 4096
+      }
+    },
+    {
+      "case": "quant_kv_attention_train426",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 128,
+        "seq": 16777216,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train427",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 524288
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train428",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 16777216,
+        "n": 4194304,
+        "k": 1024
+      }
+    },
+    {
+      "case": "softmax_rows_train429",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 65536,
+        "n": 131072,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train430",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 16,
+        "seq": 65536,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train431",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 32,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train432",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 16777216,
+        "n": 32,
+        "k": 32
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train433",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 256,
+        "n": 128,
+        "k": 512
+      }
+    },
+    {
+      "case": "layernorm_train434",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "matmul_tiled_train435",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4096,
+        "n": 2097152,
+        "k": 128
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train436",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 32768,
+        "n": 131072,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train437",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 1048576,
+        "cols": 16
+      }
+    },
+    {
+      "case": "rope_apply_train438",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 1024,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train439",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 524288
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train440",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 32,
+        "n": 65536,
+        "k": 1024
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train441",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 16384,
+        "cols": 1024
+      }
+    },
+    {
+      "case": "quant_kv_attention_train442",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "dim": 64,
+        "seq": 128,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "rmsnorm_train443",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-05,
+        "size": 2048
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train444",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 8,
+        "m": 16384,
+        "n": 524288,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train445",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 65536,
+        "n": 32768,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train446",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 2048,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train447",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 16777216,
+        "n": 65536,
+        "k": 32
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train448",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 256,
+        "n": 1024,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train449",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 64,
+        "n": 32768,
+        "k": 512
+      }
+    },
+    {
+      "case": "layernorm_train450",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 0.001,
+        "size": 262144
+      }
+    },
+    {
+      "case": "matmul_tiled_train451",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 1048576,
+        "n": 1024,
+        "k": 128
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train452",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 8388608,
+        "n": 4194304,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train453",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 4194304,
+        "cols": 4
+      }
+    },
+    {
+      "case": "rope_apply_train454",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 4096,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train455",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 65536
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train456",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 262144,
+        "n": 524288,
+        "k": 32
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train457",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 1048576,
+        "cols": 16
+      }
+    },
+    {
+      "case": "quant_kv_attention_train458",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "dim": 128,
+        "seq": 512,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train459",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 0.001,
+        "size": 262144
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train460",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 32,
+        "m": 512,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train461",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 262144,
+        "n": 8192,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train462",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 1048576,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train463",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 64,
+        "m": 131072,
+        "n": 131072,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train464",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 512,
+        "n": 32,
+        "k": 512
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train465",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4096,
+        "n": 131072,
+        "k": 512
+      }
+    },
+    {
+      "case": "layernorm_train466",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 262144
+      }
+    },
+    {
+      "case": "matmul_tiled_train467",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 256,
+        "n": 262144,
+        "k": 32
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train468",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 32,
+        "n": 262144,
+        "k": 128
+      }
+    },
+    {
+      "case": "swiglu_activation_train469",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 2097152,
+        "cols": 8
+      }
+    },
+    {
+      "case": "rope_apply_train470",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 131072,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "gelu_activation_train471",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "approximate": "tanh",
+        "size": 65536
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train472",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 2048,
+        "n": 64,
+        "k": 1024
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train473",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 0,
+        "rows": 8192,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "quant_kv_attention_train474",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 8192,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "rmsnorm_train475",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 524288
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train476",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 65536,
+        "n": 32,
+        "k": 512
+      }
+    },
+    {
+      "case": "softmax_rows_train477",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "m": 1024,
+        "n": 1024,
+        "k": 2048
+      }
+    },
+    {
+      "case": "attention_head_train478",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 64,
+        "seq": 8192,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train479",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 4194304,
+        "n": 256,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train480",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 16384,
+        "n": 524288,
+        "k": 128
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train481",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 65536,
+        "n": 16384,
+        "k": 64
+      }
+    },
+    {
+      "case": "layernorm_train482",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-06,
+        "size": 65536
+      }
+    },
+    {
+      "case": "matmul_tiled_train483",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 4096,
+        "n": 16777216,
+        "k": 512
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train484",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 32768,
+        "n": 128,
+        "k": 512
+      }
+    },
+    {
+      "case": "swiglu_activation_train485",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 512,
+        "cols": 2048
+      }
+    },
+    {
+      "case": "rope_apply_train486",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 4096,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "gelu_activation_train487",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "tanh",
+        "size": 8192
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train488",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 65536,
+        "n": 32768,
+        "k": 256
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train489",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float64",
+        "dim": 1,
+        "rows": 8388608,
+        "cols": 2
+      }
+    },
+    {
+      "case": "quant_kv_attention_train490",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train491",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float64",
+        "eps": 1e-05,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train492",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 16,
+        "m": 4096,
+        "n": 1048576,
+        "k": 64
+      }
+    },
+    {
+      "case": "softmax_rows_train493",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 262144,
+        "n": 32768,
+        "k": 1024
+      }
+    },
+    {
+      "case": "attention_head_train494",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 16,
+        "seq": 32768,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train495",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 32,
+        "m": 1048576,
+        "n": 524288,
+        "k": 256
+      }
+    },
+    {
+      "case": "packed_int4_matmul_train496",
+      "spec": "packed_int4_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 128,
+        "m": 512,
+        "n": 8192,
+        "k": 128
+      }
+    },
+    {
+      "case": "mxfp4_dequant_matmul_train497",
+      "spec": "mxfp4_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "m": 256,
+        "n": 16777216,
+        "k": 1024
+      }
+    },
+    {
+      "case": "layernorm_train498",
+      "spec": "layernorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 4194304
+      }
+    },
+    {
+      "case": "matmul_tiled_train499",
+      "spec": "matmul_tiled",
+      "params": {
+        "DTYPE": "torch.float16",
+        "m": 256,
+        "n": 524288,
+        "k": 2048
+      }
+    },
+    {
+      "case": "activation_quant_matmul_train500",
+      "spec": "activation_quant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "m": 524288,
+        "n": 32,
+        "k": 32
+      }
+    },
+    {
+      "case": "swiglu_activation_train501",
+      "spec": "swiglu_activation",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "rows": 16384,
+        "cols": 256
+      }
+    },
+    {
+      "case": "rope_apply_train502",
+      "spec": "rope_apply",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 2097152,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "gelu_activation_train503",
+      "spec": "gelu_activation",
+      "params": {
+        "DTYPE": "torch.float64",
+        "approximate": "none",
+        "size": 8192
+      }
+    },
+    {
+      "case": "quant_mlp_two_layer_train504",
+      "spec": "quant_mlp_two_layer",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 128,
+        "m": 256,
+        "n": 4096,
+        "k": 128
+      }
+    },
+    {
+      "case": "sum_reduce_2d_train505",
+      "spec": "sum_reduce_2d",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 0,
+        "rows": 4096,
+        "cols": 4096
+      }
+    },
+    {
+      "case": "quant_kv_attention_train506",
+      "spec": "quant_kv_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "block": 16,
+        "dim": 128,
+        "seq": 8192,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "rmsnorm_train507",
+      "spec": "rmsnorm",
+      "params": {
+        "DTYPE": "torch.float32",
+        "eps": 1e-06,
+        "size": 16777216
+      }
+    },
+    {
+      "case": "moe_grouped_matmul_train508",
+      "spec": "moe_grouped_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "e": 4,
+        "m": 32,
+        "n": 16384,
+        "k": 128
+      }
+    },
+    {
+      "case": "softmax_rows_train509",
+      "spec": "softmax_rows",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 1,
+        "m": 2048,
+        "n": 131072,
+        "k": 4096
+      }
+    },
+    {
+      "case": "attention_head_train510",
+      "spec": "attention_head",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "dim": 128,
+        "seq": 2097152,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "ternary_dequant_matmul_train511",
+      "spec": "ternary_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "block": 64,
+        "m": 4194304,
+        "n": 32,
+        "k": 256
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "case": "int4_block_dequant_matmul_holdout0",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 3,
+        "block": 128,
+        "pin": 1,
+        "m": 2097152,
+        "n": 1048576,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout1",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 131072,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout2",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 8,
+        "block": 64,
+        "pin": 0,
+        "m": 512,
+        "n": 16384,
+        "k": 64
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout3",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 1048576,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout4",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "bits": 8,
+        "block": 32,
+        "pin": 1,
+        "m": 16777216,
+        "n": 4096,
+        "k": 128
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout5",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 8388608,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout6",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 8,
+        "block": 64,
+        "pin": 1,
+        "m": 1024,
+        "n": 8192,
+        "k": 64
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout7",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 512,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout8",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 4,
+        "block": 128,
+        "pin": 1,
+        "m": 32,
+        "n": 16384,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout9",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 32768,
+        "head_dim": 32
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout10",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "bits": 2,
+        "block": 64,
+        "pin": 1,
+        "m": 2097152,
+        "n": 32768,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout11",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 512,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout12",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 8,
+        "block": 128,
+        "pin": 1,
+        "m": 32768,
+        "n": 1024,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout13",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 128,
+        "seq": 8192,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout14",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 2,
+        "block": 64,
+        "pin": 0,
+        "m": 32768,
+        "n": 16384,
+        "k": 256
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout15",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 64,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout16",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 2,
+        "block": 32,
+        "pin": 0,
+        "m": 64,
+        "n": 131072,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout17",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 8192,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout18",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "bits": 4,
+        "block": 128,
+        "pin": 0,
+        "m": 1024,
+        "n": 131072,
+        "k": 512
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout19",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 32768,
+        "head_dim": 64
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout20",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.float32",
+        "bits": 8,
+        "block": 64,
+        "pin": 0,
+        "m": 1048576,
+        "n": 2048,
+        "k": 32
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout21",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 32,
+        "seq": 65536,
+        "head_dim": 128
+      }
+    },
+    {
+      "case": "int4_block_dequant_matmul_holdout22",
+      "spec": "int4_block_dequant_matmul",
+      "params": {
+        "DTYPE": "torch.bfloat16",
+        "bits": 4,
+        "block": 64,
+        "pin": 0,
+        "m": 2097152,
+        "n": 1048576,
+        "k": 256
+      }
+    },
+    {
+      "case": "sliding_window_attention_holdout23",
+      "spec": "sliding_window_attention",
+      "params": {
+        "DTYPE": "torch.float32",
+        "dim": 64,
+        "seq": 8388608,
+        "head_dim": 64
+      }
+    }
+  ],
+  "families": {
+    "train": [
+      "packed_int4_matmul",
+      "mxfp4_dequant_matmul",
+      "layernorm",
+      "matmul_tiled",
+      "activation_quant_matmul",
+      "swiglu_activation",
+      "rope_apply",
+      "gelu_activation",
+      "quant_mlp_two_layer",
+      "sum_reduce_2d",
+      "quant_kv_attention",
+      "rmsnorm",
+      "moe_grouped_matmul",
+      "softmax_rows",
+      "attention_head",
+      "ternary_dequant_matmul"
+    ],
+    "holdout": [
+      "int4_block_dequant_matmul",
+      "sliding_window_attention"
+    ]
+  },
+  "generator": "kernelgen2"
+}

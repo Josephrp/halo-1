@@ -1,0 +1,51 @@
+/* EuskaQuant theme: dark, high-contrast, warning-forward. */
+.gradio-container {
+    max-width: 1180px !important;
+    background: #0d1117;
+    color: #e6edf3;
+}
+.eq-header {
+    background: linear-gradient(90deg, #1f2a44 0%, #3b1f5e 55%, #5e1f4e 100%);
+    border: 1px solid #3d4b6b;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+}
+.eq-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #7cc4ff, #d2a8ff, #ff9ecb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.eq-sub {
+    color: #b8c4d8;
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+.eq-warn {
+    border-left: 4px solid #f0b429;
+    background: rgba(240, 180, 41, 0.10);
+    color: #ffe1a8;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.eq-cost-bad {
+    color: #ff7b72;
+    font-weight: 700;
+}
+button.primary, .gr-button-primary {
+    background: linear-gradient(90deg, #2563eb, #7c3aed) !important;
+    border: none !important;
+}
+textarea, input, .gr-input {
+    background: #161b27 !important;
+    color: #e6edf3 !important;
+    border: 1px solid #30363d !important;
+}

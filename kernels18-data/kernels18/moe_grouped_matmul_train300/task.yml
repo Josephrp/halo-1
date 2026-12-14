@@ -1,0 +1,56 @@
+benchmarks:
+- e: 4
+  k: 1024
+  m: 16777216
+  n: 4194304
+  seed: 101262
+- e: 4
+  k: 512
+  m: 8388608
+  n: 2097152
+  seed: 102947
+- e: 4
+  k: 256
+  m: 4194304
+  n: 1048576
+  seed: 103022
+- e: 4
+  k: 128
+  m: 2097152
+  n: 524288
+  seed: 104176
+config:
+  main: eval.py
+description: 'Grouped batched GEMM over MoE experts (gpt-oss style): x (e, m, k) @
+  w (e, k, n) -> (e, m, n).'
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- e: 4
+  k: 1024
+  m: 16777216
+  n: 4194304
+  seed: 1262
+- e: 4
+  k: 512
+  m: 8388608
+  n: 2097152
+  seed: 2947
+- e: 4
+  k: 256
+  m: 4194304
+  n: 1048576
+  seed: 3022
+- e: 4
+  k: 128
+  m: 2097152
+  n: 524288
+  seed: 4176

@@ -1,0 +1,48 @@
+benchmarks:
+- block: 64
+  head_dim: 32
+  seed: 101542
+  seq: 4096
+- block: 64
+  head_dim: 16
+  seed: 102508
+  seq: 2048
+- block: 64
+  head_dim: 8
+  seed: 103582
+  seq: 1024
+- block: 64
+  head_dim: 8
+  seed: 104598
+  seq: 512
+config:
+  main: eval.py
+description: Attention with int4-block-quantized K and V caches (one scalar scale
+  per block of rows); dequantize K,V then scaled dot-product attention.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- block: 64
+  head_dim: 32
+  seed: 1542
+  seq: 4096
+- block: 64
+  head_dim: 16
+  seed: 2508
+  seq: 2048
+- block: 64
+  head_dim: 8
+  seed: 3582
+  seq: 1024
+- block: 64
+  head_dim: 8
+  seed: 4598
+  seq: 512

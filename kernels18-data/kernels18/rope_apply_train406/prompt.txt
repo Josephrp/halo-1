@@ -1,0 +1,26 @@
+Write an optimized PyTorch kernel for this workload.
+
+Problem: Apply rotary position embeddings (theta=150000, as in gpt-oss) to q and k of shape (seq, head_dim).
+
+The reference computes the output with ordinary PyTorch ops:
+
+```python
+def ref_kernel(data):
+    q, k = data
+    seq, head_dim = q.shape
+    theta = 150000.0
+    pos = torch.arange(seq, device=q.device, dtype=DTYPE)
+    inv_freq = 1.0 / (theta ** (torch.arange(0, head_dim, 2, device=q.device, dtype=DTYPE) / head_dim))
+    freqs = torch.outer(pos, inv_freq)
+    emb = torch.cat((freqs, freqs), dim=-1)
+    cos = emb.cos()
+    sin = emb.sin()
+    def rot(t):
+        h = head_dim // 2
+        t1, t2 = t[..., :h], t[..., h:]
+        return torch.cat((-t2, t1), dim=-1)
+    return q * cos + rot(q) * sin, k * cos + rot(k) * sin
+```
+
+Reply with one Python file defining `custom_kernel(data)` that returns the correct
+output, faster than the reference. No tests, no explanation, no markdown fences.

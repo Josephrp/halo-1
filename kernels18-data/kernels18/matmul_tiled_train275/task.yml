@@ -1,0 +1,47 @@
+benchmarks:
+- k: 256
+  m: 8388608
+  n: 256
+  seed: 101568
+- k: 128
+  m: 4194304
+  n: 128
+  seed: 102884
+- k: 64
+  m: 2097152
+  n: 64
+  seed: 103890
+- k: 32
+  m: 1048576
+  n: 32
+  seed: 104281
+config:
+  main: eval.py
+description: Matrix multiply of two random matrices.
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- k: 256
+  m: 8388608
+  n: 256
+  seed: 1568
+- k: 128
+  m: 4194304
+  n: 128
+  seed: 2884
+- k: 64
+  m: 2097152
+  n: 64
+  seed: 3890
+- k: 32
+  m: 1048576
+  n: 32
+  seed: 4281

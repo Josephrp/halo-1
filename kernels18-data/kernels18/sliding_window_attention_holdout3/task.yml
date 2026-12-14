@@ -1,0 +1,40 @@
+benchmarks:
+- head_dim: 128
+  seed: 101585
+  seq: 1048576
+- head_dim: 64
+  seed: 102858
+  seq: 524288
+- head_dim: 32
+  seed: 103800
+  seq: 262144
+- head_dim: 16
+  seed: 104263
+  seq: 131072
+config:
+  main: eval.py
+description: Single-head causal attention with a sliding window of 128 (gpt-oss sliding-window
+  layers).
+device: cuda
+files:
+- name: submission.py
+  source: '@SUBMISSION@'
+- name: task.py
+  source: task.py
+- name: reference.py
+  source: reference.py
+lang: py
+ranking_by: geom
+tests:
+- head_dim: 128
+  seed: 1585
+  seq: 1048576
+- head_dim: 64
+  seed: 2858
+  seq: 524288
+- head_dim: 32
+  seed: 3800
+  seq: 262144
+- head_dim: 16
+  seed: 4263
+  seq: 131072
