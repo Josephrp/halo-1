@@ -285,7 +285,14 @@ def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str, wait_minut
         tms = tms if isinstance(tms, list) else [tms]
         if not any("language_model" in (t or "") for t in tms):
             raise
-        remapped = [t.replace(".*language_model.", ".*") if isinstance(t, str) else t for t in tms]
+        def _strip_prefix(t):
+            if not isinstance(t, str):
+                return t
+            for pat in (".*language_model\\.", ".*language_model."):
+                if pat in t:
+                    return t.replace(pat, ".*")
+            return t
+        remapped = [_strip_prefix(t) for t in tms]
         log.info("merge %s: remapping target_modules %s -> %s", tag, tms, remapped)
         import shutil as _shutil
         local = Path(f"/tmp/adapter-remap-{tag}")
