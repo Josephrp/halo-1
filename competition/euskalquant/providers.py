@@ -1,4 +1,4 @@
-"""EuskaQuant provider launchers: HF Jobs, Modal sandboxes, Daytona.
+"""EuskalQuant provider launchers: HF Jobs, Modal sandboxes, Daytona.
 
 Thin, fail-loud wrappers around the SDKs the repo already uses (huggingface_hub.run_job in
 launch_*_cloud.py, modal in modal_*.py, daytona in daytona_fleet.py). Each factory returns a
@@ -47,7 +47,7 @@ def hf_jobs_runner(
             timeout=f"{timeout_minutes}m",
             env={**(env or {}), **extra_env},
             token=token,
-            name="euskaquant",
+            name="euskalquant",
         )
         yield f"hf job {job.id} {job.url} flavor={flavor} (queue time is free; billed from start)"
         logs = getattr(job, "get_logs", None) or getattr(job, "logs", None)
@@ -84,7 +84,7 @@ def modal_runner(
             "bash",
             "-lc",
             command,
-            app_name="euskaquant",
+            app_name="euskalquant",
             image=img,
             env={**(env or {}), **extra_env},
             timeout=timeout,

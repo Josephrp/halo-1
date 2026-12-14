@@ -1,11 +1,11 @@
-"""EuskaQuant Gradio app: connect a GPU provider, then in one click train the F (bit-writer)
+"""EuskalQuant Gradio app: connect a GPU provider, then in one click train the F (bit-writer)
 and materialize a configurable percentage of any supported base model into a full checkpoint,
 published to a gated HF repo.
 
 The Space is a CPU-only control plane: every GPU step runs on the user's own provider account
 through providers.py. Run locally with:
 
-    python -m competition.euskaquant.app [--host 127.0.0.1] [--port 7860] [--share]
+    python -m competition.euskalquant.app [--host 127.0.0.1] [--port 7860] [--share]
 
 Gradio is imported lazily inside build_demo/main so the planning modules import (and test)
 without it. The cost estimate is live: every input's change event recomputes it from the
@@ -24,11 +24,11 @@ from . import credentials as cred_mod
 from . import pipeline as pipe_mod
 from . import providers as prov_mod
 
-log = logging.getLogger("euskaquant")
+log = logging.getLogger("euskalquant")
 
 HEADER_HTML = """
 <div class="eq-header">
-  <div class="eq-title">EuskaQuant</div>
+  <div class="eq-title">EuskalQuant</div>
   <div class="eq-sub">One click: train the F writer on your GPU provider, let it materialize a configurable % of a
   supported base model, and publish the full model to your gated HF repo.</div>
 </div>
@@ -46,7 +46,7 @@ ONECLICK = {
     "target": "Qwen/Qwen3-4B-Instruct-2507",
     "train_f": True,
     "f_policy": pipe_mod.F_POLICY_MODELS[0],
-    "f_name": "euskaquant-f",
+    "f_name": "euskalquant-f",
     "f_epochs": 1.0,
     "f_rows": 5000,
     "pct": 25.0,
@@ -72,7 +72,7 @@ def _resolve_repo(repo: str, hf_user: str) -> str:
     user = hf_user or "you"
     if repo.strip():
         return repo.replace("<you>", user)
-    return f"{user}/euskaquant-out"
+    return f"{user}/euskalquant-out"
 
 
 def _spec(train_f, f_rows, f_epochs, f_policy, pct, total_blocks, batch, model, nshards) -> cost_mod.TaskSpec:
@@ -141,13 +141,13 @@ def _build_plan(
         batch=int(batch or 16),
         adapter_repo=f_adapter or pipe_mod.DEFAULT_F_ADAPTER,
         dataset_repo=ds,
-        prefix="euskaquant",
+        prefix="euskalquant",
         w_adapter=w_adapter,
         out_repo=_resolve_repo(out_repo, hf_user),
         gated=bool(gated),
     )
     if train_f:
-        sft_repo = _resolve_repo(f_out, hf_user) if f_out.strip() else f"{hf_user or 'you'}/euskaquant-f-sft"
+        sft_repo = _resolve_repo(f_out, hf_user) if f_out.strip() else f"{hf_user or 'you'}/euskalquant-f-sft"
         sft_cmd = pipe_mod.plan_f_sft(policy=f_policy, name=f_name, out_repo=sft_repo, epochs=float(f_epochs))
         plan = pipe_mod.chain_f_sft(plan, sft_cmd, int(f_rows or 0), float(f_epochs))
     return plan
@@ -186,7 +186,7 @@ def _run_stream(c, hf_user, state, prov_, gpu_, budget_):
 def build_demo():
     import gradio as gr
 
-    with gr.Blocks(title="EuskaQuant") as demo:
+    with gr.Blocks(title="EuskalQuant") as demo:
         gr.HTML(HEADER_HTML)
         gr.HTML(SECURITY_HTML)
         creds = gr.State(cred_mod.Credentials())
@@ -274,7 +274,7 @@ def build_demo():
                 1, 100, value=ONECLICK["pct"], step=1, label="Materialization % of the target's weight blocks"
             )
             out1 = gr.Textbox(
-                label="Output model repo ('<you>' = your HF namespace)", value="<you>/euskaquant-qwen3-4b"
+                label="Output model repo ('<you>' = your HF namespace)", value="<you>/euskalquant-qwen3-4b"
             )
             provider1, gpu1, price1, budget1 = _provider_gpu_row(ONECLICK["provider"], ONECLICK["gpu"])
             est1 = gr.Markdown("_Estimate appears as you adjust._")
@@ -355,16 +355,16 @@ def build_demo():
                     value=pipe_mod.F_POLICY_MODELS[0],
                     allow_custom_value=True,
                 )
-                f_name = gr.Textbox(label="F run name", value="euskaquant-f")
+                f_name = gr.Textbox(label="F run name", value="euskalquant-f")
                 f_epochs = gr.Number(label="F SFT epochs", value=1.0)
-            f_out = gr.Textbox(label="F adapter output repo ('<you>' ok; blank = <you>/euskaquant-f-sft)", value="")
+            f_out = gr.Textbox(label="F adapter output repo ('<you>' ok; blank = <you>/euskalquant-f-sft)", value="")
             f_rows = gr.Number(label="F SFT rows (estimate)", value=5000, precision=0)
             f_adapter = gr.Textbox(label="F adapter repo (when not training F)", value=pipe_mod.DEFAULT_F_ADAPTER)
             w_adapter = gr.Textbox(
                 label="W kernel-writer adapter (merged on top; blank = none)", value=pipe_mod.DEFAULT_W_ADAPTER
             )
             dataset_repo = gr.Textbox(label="Dataset repo for emitted shards", value=pipe_mod.DEFAULT_DATASET_REPO)
-            out_repo = gr.Textbox(label="Output model repo ('<you>' ok)", value="<you>/euskaquant-out")
+            out_repo = gr.Textbox(label="Output model repo ('<you>' ok)", value="<you>/euskalquant-out")
             gated = gr.Checkbox(label="Publish gated (private)", value=True)
             provider, gpu, price_override, budget = _provider_gpu_row("hf-jobs", "rtx-pro-6000")
             est_md = gr.Markdown("_Estimate appears as you adjust._")
@@ -603,7 +603,7 @@ def build_demo():
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="EuskaQuant demo app")
+    parser = argparse.ArgumentParser(description="EuskalQuant demo app")
     # Same bind policy as scripts/inference's add_gradio_server_args: loopback by default,
     # because the UI holds live provider tokens. On HF Spaces the GRADIO_SERVER_NAME /
     # GRADIO_SERVER_PORT env vars win, so the Space binds 0.0.0.0 as required there.
