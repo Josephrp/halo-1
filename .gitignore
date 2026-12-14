@@ -117,3 +117,4 @@ keys/
 
 # White Circle: the real term.json names the participant account's environment id — commit term.example.json instead
 /competition/whitecircle/term.json
+wt-final/
