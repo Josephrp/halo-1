@@ -123,7 +123,7 @@ Together: a small adapter can act as a *fabrication pen* for models — writing 
 
 ## 9. Live assets
 
-- Scrollable explainer + 18 s concept film (your `halo_final_cut.html` player): https://huggingface.co/spaces/Tonic/halo-weightspace
+- Scrollable explainer + 18 s concept film (self-contained native HTML/canvas animation, play/pause/scrub): https://huggingface.co/spaces/Tonic/halo-weightspace — source in-repo at `docs/halo_native_html_animation.html`
 - Make-your-own-model app (EuskalQuant): https://huggingface.co/spaces/Tonic/euskalquant — materialize any % of any base model with our F writer on your own GPU provider
 - Complete asset catalogue: [ASSETS.md](ASSETS.md) and the EuskalQuant collection https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets (all 43 models, 14 datasets, both Spaces)
 - Results table: [RESULTS.md](RESULTS.md)
