@@ -90,5 +90,7 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | F-materialized ppl ratio (Qwen3-4B, gemma-4-E2B) | 1.0001 |
 | F-materialized MMLU delta | +0.010 |
 | W+F (wf-v2) MMLU | +0.040 (0.460 vs 0.420), ppl ratio 1.0038 |
-| Full Luciole-1B (all weights generated) | ppl ratio 0.848, MMLU +0.063 |
+| W+F wf-v2 weights size | 8.05 GB, identical to origin |
+| F-materialized gptoss20b size | **13.76 GB vs 41.27 GB origin (3.0x smaller, generated mxfp4 blocks)** |
+| Full Luciole-1B (all weights generated) | 2.64 GB (same as origin), ppl ratio 0.848, MMLU +0.063 |
 | 20% partial Luciole-1B | ppl ratio 0.847 |
