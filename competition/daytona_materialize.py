@@ -273,7 +273,35 @@ def merge(tag: str, adapter_repo: str, subfolder: str, out_repo: str, wait_minut
         _time.sleep(60)
     tok = AutoTokenizer.from_pretrained(MODEL)
     base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto")
-    model = PeftModel.from_pretrained(base, adapter_repo, subfolder=subfolder or None)
+    try:
+        model = PeftModel.from_pretrained(base, adapter_repo, subfolder=subfolder or None)
+    except Exception:
+        # composite bases (e.g. Gemma4ForConditionalGeneration) loaded via AutoModelForCausalLM
+        # expose the text tower without the `language_model` prefix; remap the adapter's
+        # target_modules accordingly and retry from a local copy
+        from peft import PeftConfig
+        cfg = PeftConfig.from_pretrained(adapter_repo, subfolder=subfolder or None)
+        tms = cfg.target_modules
+        tms = tms if isinstance(tms, list) else [tms]
+        if not any("language_model" in (t or "") for t in tms):
+            raise
+        remapped = [t.replace(".*language_model.", ".*") if isinstance(t, str) else t for t in tms]
+        log.info("merge %s: remapping target_modules %s -> %s", tag, tms, remapped)
+        import shutil as _shutil
+        local = Path(f"/tmp/adapter-remap-{tag}")
+        if local.exists():
+            _shutil.rmtree(local)
+        local.mkdir(parents=True)
+        for fn in ("adapter_config.json", "adapter_model.safetensors", "adapter_model.bin"):
+            try:
+                src = hf_hub_download(adapter_repo, fn if not subfolder else f"{subfolder}/{fn}", repo_type="model")
+                _shutil.copy(src, local / fn)
+            except Exception:
+                pass
+        c = json.loads((local / "adapter_config.json").read_text())
+        c["target_modules"] = remapped if isinstance(cfg.target_modules, list) else remapped[0]
+        (local / "adapter_config.json").write_text(json.dumps(c))
+        model = PeftModel.from_pretrained(base, str(local))
     merged = model.merge_and_unload()
     out_dir = Path(f"/tmp/merge-{tag}")
     out_dir.mkdir(parents=True, exist_ok=True)
