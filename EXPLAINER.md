@@ -51,6 +51,24 @@ Every produced model is compared against the **correct per-family ancestor** (it
 
 **Reading of the results:** F (generated weight bits) is quality-neutral-to-positive and composes with W: W alone buys 3.2× kernel speed at −0.09 MMLU, and W+F together lands **+0.04 MMLU** — i.e. a model whose kernels *and* weights were machine-generated ends up better than its ancestor. The full Luciole build confirms the approach scales to an entire model: a 1B model with every weight block generated beats its base by ~15% perplexity.
 
+
+### Detailed size / speed / quality vs origin models
+
+| Artifact (materialized) | Weights size | Quality & speed vs origin |
+|---|---|---|
+| `halo-full-luciole1b` | 2.64 GB vs origin 2.64 GB | ppl **1.2224 vs 1.4418 (0.848)**, MMLU **0.183 vs 0.120 (+0.063)**; 1,282/1,282 blocks generated; gen speed ~62 blocks/s/shard, full run ~12 h / ~$60-90 |
+| `halo-full-partial-luciole1b` (20%) | 2.64 GB vs origin 2.64 GB | ppl ratio **0.847** — gain present early |
+| `halo-wf-materialized-v2` (Qwen3-4B, W+F) | 8.04 GB vs origin 8.04 GB | ppl 1.1122 vs 1.1080 (1.0038), MMLU **0.460 vs 0.420 (+0.040)**; kernels 3.21x, pass@1 1.000 vs 0.375 |
+| `halo-wf-materialized-fast` | 8.04 GB vs origin 8.04 GB | ppl ratio 0.9998 |
+| `halo-ws-f-materialized-v2` (F-only) | 8.04 GB vs origin 8.04 GB | ppl 1.1081 vs 1.1079 (1.0001), MMLU **0.423 vs 0.413 (+0.010)** |
+| `halo-ws-f-materialized-x` | 8.04 GB vs origin 8.04 GB | ppl ratio 1.0001, MMLU +0.010 |
+| `halo-ws-f-materialized-gemma4e2b` | 10.25 GB vs origin 10.25 GB | ppl 1.2870 vs 1.2869 (1.0001), MMLU **0.397 vs 0.387 (+0.010)** |
+| `halo-ws-f-materialized-gptoss20b` | 13.76 GB vs origin 41.27 GB | ppl 1.6748 vs 1.6748 (1.0000); **13.76 GB vs 41.27 GB origin — 3.0x smaller** (generated mxfp4-quantized blocks) |
+| `halo-ws-f-materialized-luciole1b` | 2.64 GB vs origin 2.64 GB | ppl ratio 1.0000 |
+| `halo-kernel-w-sft-fast-merged` (W-only) | 8.04 GB vs origin 8.04 GB | ppl ratio 1.0000, MMLU -0.090; kernels pass@1 **1.000 vs 0.375**, speed **3.21x vs 0.99x** |
+
+Kernel speed per family (W arm, held-out, compiled+timed on GPU): softmax_rows 5.73x, attention_head 1.31x, gelu/layernorm/matmul/sum_reduce ~1.0x — all 24/24 correct, while the base model fails correctness on softmax_rows and gelu (pass@1 0.375 overall).
+
 ## 6. Engineering story (why it was hard)
 
 - Fleet ran on Lium pods (Daytona wallet empty); a single runner loop rents/reaps/inspects pods, parks finished work, and resumes shards from HF.
