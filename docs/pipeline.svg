@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker>
+    <style>
+      .box{fill:#f4f7ff;stroke:#3b5bdb;stroke-width:2;rx:10}
+      .wbox{fill:#fff4e6;stroke:#e8590c;stroke-width:2}
+      .fbox{fill:#ebfbee;stroke:#2f9e44;stroke-width:2}
+      .out{fill:#f3f0ff;stroke:#7048e8;stroke-width:2}
+      .t1{font-size:15px;font-weight:bold;fill:#1a1a2e}
+      .t2{font-size:12px;fill:#444}
+      .lbl{font-size:12px;fill:#666;font-style:italic}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="980" height="420" fill="#ffffff"/>
+  <text x="490" y="28" text-anchor="middle" class="t1" font-size="17">Halo weight-space pipeline: train two "pen" adapters, materialize a new model</text>
+
+  <rect x="30" y="60" width="200" height="70" class="box"/>
+  <text x="130" y="90" text-anchor="middle" class="t1">Base model</text>
+  <text x="130" y="112" text-anchor="middle" class="t2">e.g. Qwen3-4B / Luciole-1B</text>
+
+  <line x1="230" y1="95" x2="290" y2="95" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="295" y="45" width="220" height="60" class="wbox"/>
+  <text x="405" y="70" text-anchor="middle" class="t1">W pen (kernel-writer LoRA)</text>
+  <text x="405" y="90" text-anchor="middle" class="t2">emits CUDA kernels</text>
+
+  <line x1="230" y1="95" x2="290" y2="160" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="295" y="130" width="220" height="60" class="fbox"/>
+  <text x="405" y="155" text-anchor="middle" class="t1">F pen (weight-bit-writer LoRA)</text>
+  <text x="405" y="175" text-anchor="middle" class="t2">emits raw weight bits (stats mode)</text>
+
+  <line x1="515" y1="75" x2="575" y2="110" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="580" y="45" width="180" height="60" class="wbox"/>
+  <text x="670" y="70" text-anchor="middle" class="t1">compile + benchmark</text>
+  <text x="670" y="90" text-anchor="middle" class="t2">pass@1 1.000, 3.21x speed</text>
+
+  <line x1="515" y1="160" x2="575" y2="160" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="580" y="130" width="180" height="60" class="fbox"/>
+  <text x="670" y="155" text-anchor="middle" class="t1">parse bits → materialize</text>
+  <text x="670" y="175" text-anchor="middle" class="t2">ppl ratio ~1.0 = valid weights</text>
+
+  <line x1="760" y1="105" x2="800" y2="160" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="760" y1="160" x2="800" y2="170" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="800" y="130" width="160" height="70" class="out"/>
+  <text x="880" y="158" text-anchor="middle" class="t1">New model</text>
+  <text x="880" y="178" text-anchor="middle" class="t2">materialized, standalone</text>
+
+  <line x1="880" y1="200" x2="880" y2="250" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="720" y="255" width="300" height="70" class="box"/>
+  <text x="870" y="282" text-anchor="middle" class="t1">Head-to-head vs ancestor</text>
+  <text x="870" y="302" text-anchor="middle" class="t2">ppl, MMLU QA, kernel holdout</text>
+
+  <rect x="30" y="255" width="620" height="120" fill="#fafafa" stroke="#bbb" rx="10"/>
+  <text x="45" y="280" class="t1" font-size="13">Headline numbers</text>
+  <text x="45" y="302" class="t2">W kernels: pass@1 1.000 vs 0.375 base, 3.21x mean speedup (24 holdout cases)</text>
+  <text x="45" y="322" class="t2">W+F on Qwen3-4B: MMLU +0.040 (0.460 vs 0.420), ppl ratio 1.0038</text>
+  <text x="45" y="342" class="t2">F-only: ppl ratio 1.0001, MMLU +0.010</text>
+  <text x="45" y="362" class="t2">Full Luciole-1B (all weights F-generated): ppl ratio 0.848, MMLU +0.063</text>
+</svg>
