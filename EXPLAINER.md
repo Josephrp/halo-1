@@ -69,6 +69,26 @@ Every produced model is compared against the **correct per-family ancestor** (it
 
 Kernel speed per family (W arm, held-out, compiled+timed on GPU): softmax_rows 5.73x, attention_head 1.31x, gelu/layernorm/matmul/sum_reduce ~1.0x — all 24/24 correct, while the base model fails correctness on softmax_rows and gelu (pass@1 0.375 overall).
 
+
+## Charts (generated from Tonic/halo-demo-v1 eval data)
+
+![Perplexity: materialized vs origin](docs/charts/ppl_comparison.png)
+*Perplexity of every materialized model vs its origin model — full Luciole-1B leads at ratio 0.848.*
+
+![MMLU delta vs origin](docs/charts/mmlu_delta.png)
+*MMLU validation accuracy delta (n=300, 0-shot): full Luciole-1B +0.063, W+F Qwen3-4B +0.040, F-only arms +0.010.*
+
+![Model sizes](docs/charts/size_comparison.png)
+*Weights size: materialized vs origin. Most are identical (valid weights); gpt-oss-20b is 3.0x smaller via generated mxfp4 blocks.*
+
+![Kernel speed & correctness by family](docs/charts/kernel_family.png)
+*W-arm kernels on the held-out benchmark: 24/24 correct at 3.21x mean speedup; the base model fails correctness on softmax_rows and gelu (pass@1 0.375).*
+
+![Full-model generation throughput](docs/charts/fullgen_progress.png)
+*Full Luciole-1B generation: 192 shards x ~62 blocks/s, 4.13M blocks in ~12 h on 8x RTX-4090 pods (~$60-90).*
+
+Raw PNGs also hosted at [Tonic/halo-demo-v1/charts](https://huggingface.co/datasets/Tonic/halo-demo-v1/tree/main/charts).
+
 ## 6. Engineering story (why it was hard)
 
 - Fleet ran on Lium pods (Daytona wallet empty); a single runner loop rents/reaps/inspects pods, parks finished work, and resumes shards from HF.
