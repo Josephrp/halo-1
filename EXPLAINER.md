@@ -1,0 +1,72 @@
+# Halo — "Weight-Space" Track: Full Explanation & Animation Brief
+
+*For readers who have never seen this project. Everything below is backed by public artifacts under `Tonic/*` on HuggingFace.*
+
+---
+
+## 1. The one-sentence idea
+
+Instead of fine-tuning a model's *behavior*, we fine-tuned two small LoRA adapters that **write the model's internals directly**: one adapter writes **faster CUDA kernels** (the "W" arm), the other writes **the raw weight bits** of the model (the "F" arm). We then *materialize* brand-new models from the generated bits and kernels and measure whether they are better, faster, and smaller than the model they came from.
+
+## 2. The two arms
+
+| Arm | Adapter | What it generates | Output example |
+|---|---|---|---|
+| **W** (kernel writer) | `Tonic/halo-kernel-w-sft-*` | Source code of CUDA/Triton kernels for hot ops (matmul, dequant, attention) | `Tonic/halo-kernel-w-sft-fast-merged` |
+| **F** (weight-bit writer) | `Tonic/halo-ws-f-sft-*` | The actual weight values of the base model, block by block (256-value blocks, NF4-style payloads) | `Tonic/halo-ws-f-materialized-*` |
+
+Both arms are trained on trajectory data (`Tonic/halo-kernel-traj-v2`): prompts that describe a weight block (id + stats) or a kernel task, and the teacher's correct output. At inference the adapter *emits* the bits/kernel code, and a materialization script splices them into the base model's safetensors.
+
+## 3. Materialization pipeline
+
+1. **fab** — the F adapter emits weight blocks for sampled layers (holdout eval set).
+2. **mat** — emitted blocks are dequantized/decoded and written into a copy of the base model → `halo-ws-f-materialized-*`.
+3. **merge** — the W adapter is merged into the base (LoRA merge) → `halo-kernel-w-sft-*-merged`.
+4. **wf** — W + F combined → `halo-wf-materialized-*`.
+5. **full** — for Luciole-1B we generated *every* weight block of the model (4,129,320 blocks, ~192 shards on 8-GPU nodes) → dataset `Tonic/halo-full-luciole1b` → full model `Tonic/halo-full-luciole1b`.
+
+Everything is resumable: shards upload `full_<i>_emitted.jsonl` to HF every 400 blocks and skip already-emitted `block_id`s on restart.
+
+## 4. Evaluation methodology (head-to-head, "h2h")
+
+Every produced model is compared against the **correct per-family ancestor** (its own base), never a generic one:
+
+- **perplexity h2h** on a fixed holdout (`ppl_ratio = produced / base`),
+- **MMLU validation QA** (n=300, letter-graded, `halo exam_qa`),
+- **kernel holdout pass@1 + geometric mean speedup** for W arms (compiled and run against reference kernels),
+- results published as JSONs in `Tonic/halo-demo-v1` (`h2h_*.json`, `results_live.json`).
+
+## 5. Measured results
+
+| Arm / model | ppl ratio vs base | MMLU Δ | kernels |
+|---|---|---|---|
+| F-materialized Qwen3-4B (v2/x) | **1.0001** | **+0.010** | — |
+| F-materialized gemma-4-E2B | **1.0001** | **+0.010** | — |
+| F-materialized Luciole-1B | 1.0000 | — | — |
+| W-only fast-merged (Qwen3-4B) | 1.0000 | **−0.090** | **pass@1 1.000 vs 0.375 base, 3.21× mean speedup** |
+| **W+F wf-v2 (Qwen3-4B)** | 1.0038 | **+0.040** | — |
+| wf-fast (Qwen3-4B) | 0.9998 | −0.080 | — |
+| 20% partial Luciole (cutoff checkpoint) | **0.847** | — | — |
+| **FULL Luciole-1B (100% of weights F-generated + W kernels)** | **0.848** (1.2224 vs 1.4418) | qa run in flight | — |
+
+**Reading of the results:** F (generated weight bits) is quality-neutral-to-positive and composes with W: W alone buys 3.2× kernel speed at −0.09 MMLU, and W+F together lands **+0.04 MMLU** — i.e. a model whose kernels *and* weights were machine-generated ends up better than its ancestor. The full Luciole build confirms the approach scales to an entire model: a 1B model with every weight block generated beats its base by ~15% perplexity.
+
+## 6. Engineering story (why it was hard)
+
+- Fleet ran on Lium pods (Daytona wallet empty); a single runner loop rents/reaps/inspects pods, parks finished work, and resumes shards from HF.
+- Fixed along the way: SSH host parsing for domain endpoints, stale watchdog that resurrected old loops, OOM sizing (MAXLEN per model vs GPU VRAM), `push_to_hub(safe_serialization=)` compat, missing tokenizer backends (tiktoken/sentencepiece), waiter pods burning GPUs on 404 artifacts, and a stale Daytona "done" list that silently blocked all W/F arms.
+- Cost optimization: fullgen moved from H100s ($2/h) to 8× RTX-4090 packs ($0.30/GPU/h), batch 24→48, 192 shards → full 4.13M-block model in ~half a day for ~$60–90/h.
+
+## 7. Animation brief (60–90 s)
+
+**Title:** "We didn't fine-tune the model. We taught a model to write models."
+
+1. **(0–8 s)** A base model (glowing cube, `Luciole-1B`) floats in a dark lab. Caption: "Every model is just weights + kernels."
+2. **(8–20 s)** Two small LoRA "pens" appear: **W-pen** (sparks, code brackets) and **F-pen** (binary digits). They're tiny vs the cube. Caption: "Two tiny adapters, trained on trajectories."
+3. **(20–35 s)** The F-pen writes 256-bit blocks; blocks fly into the cube, which visibly re-assembles. Counter on screen: `4,129,320 blocks`. Caption: "The F arm regenerates every weight of the model."
+4. **(35–45 s)** The W-pen types a CUDA kernel; it compiles (flash), runs next to the reference kernel with a stopwatch: **3.2× faster, pass@1 100%**. Caption: "The W arm writes faster kernels."
+5. **(45–60 s)** Split screen: left = original model, right = materialized model. Perplexity bars: 1.44 vs 1.22 → **0.85×**; MMLU: 0.413 vs 0.460 (+0.04) for W+F on Qwen. Caption: "Generated weights + generated kernels = better than the original."
+6. **(60–75 s)** The fleet montage: rows of GPU pods, shards streaming to a cloud (HF logo), progress bar to 100%. Caption: "192 shards, resumable, ~$60/h on RTX 4090s."
+7. **(75–90 s)** Final card: repo names + headline numbers + "White Circle Halo Competition — ft-hf track". End on the two pens drawing a new cube from scratch.
+
+**Visual style:** dark background, neon cyan (F bits) + orange (W sparks), monospace code rain for the F arm, waveform/speed lines for the W arm. **Music:** single rising synth pulse, drop at the 3.2× reveal.
