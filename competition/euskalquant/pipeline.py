@@ -1,4 +1,4 @@
-"""EuskaQuant run planning and orchestration.
+"""EuskalQuant run planning and orchestration.
 
 The planning half is pure (command lines, repo specs, shard math) and CPU-tested; execution
 delegates to a runner callable supplied by providers.py. Commands name competition entry

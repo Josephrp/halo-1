@@ -1,4 +1,4 @@
-"""EuskaQuant credential handling: validated on entry, held in Gradio session state only.
+"""EuskalQuant credential handling: validated on entry, held in Gradio session state only.
 
 No token is written to disk, to the logs or to the repository (the competition rules forbid
 secrets in the repo, and the App copies pushed branches). Validators fail loud: a rejected

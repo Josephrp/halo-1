@@ -1,4 +1,4 @@
-"""EuskaQuant cost model: a sourced GPU price table, per-step hour assumptions, and a budget
+"""EuskalQuant cost model: a sourced GPU price table, per-step hour assumptions, and a budget
 guard that refuses to launch above the user's cap.
 
 Prices the repo does not know are ``None`` and the calculator asks for the current list price

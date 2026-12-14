@@ -10,8 +10,8 @@ update this file in the same commit as the manifest, and state no number here th
 - [RESULTS.md](../RESULTS.md) — auto-generated table of every head-to-head result, linked to its JSON in `Tonic/halo-demo-v1`
 - [INVENTORY_AND_PROPOSAL.md](../INVENTORY_AND_PROPOSAL.md) — full asset inventory and the communication improvement plan
 - [ASSETS.md](../ASSETS.md) — comprehensive catalogue of every model, dataset, Space and the collection
-- EuskaQuant collection (all public assets): https://huggingface.co/collections/Tonic/euskaquant-halo-weight-space-assets
-- Spaces: explainer + 18 s film https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model https://huggingface.co/spaces/Tonic/euskaquant
+- EuskalQuant collection (all public assets): https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets
+- Spaces: explainer + 18 s film https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model https://huggingface.co/spaces/Tonic/euskalquant
 - Headline models: `Tonic/halo-full-luciole1b` (full generated 1B), `Tonic/halo-wf-materialized-v2`, `Tonic/halo-ws-f-materialized-v2`, `Tonic/halo-kernel-w-sft-fast-merged`
 
 ## Track

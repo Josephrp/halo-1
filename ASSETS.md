@@ -2,8 +2,8 @@
 
 Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is public.
 
-**Collection (euskaquant catalogue):** https://huggingface.co/collections/Tonic/euskaquant-halo-weight-space-assets — every asset below is in it.
-**Spaces:** explainer + 18 s concept film: https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model app: https://huggingface.co/spaces/Tonic/euskaquant
+**Collection (euskalquant catalogue):** https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets — every asset below is in it.
+**Spaces:** explainer + 18 s concept film: https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model app: https://huggingface.co/spaces/Tonic/euskalquant
 
 ## Models (43)
 
@@ -51,7 +51,7 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | [halo-ws-f-sft-gemma4e2b](https://huggingface.co/Tonic/halo-ws-f-sft-gemma4e2b) | F writer LoRA (gemma-4-E2B) |
 | [halo-ws-f-sft-gptoss20b](https://huggingface.co/Tonic/halo-ws-f-sft-gptoss20b) | F writer LoRA (gpt-oss-20b) |
 | [halo-ws-f-sft-luciole1b](https://huggingface.co/Tonic/halo-ws-f-sft-luciole1b) | F writer LoRA (Luciole-1B) — writer of the full 1B generation |
-| [halo-ws-f-sft-v2](https://huggingface.co/Tonic/halo-ws-f-sft-v2) | F weight-bit-writer LoRA (Qwen3-4B) — the writer behind materialized models + EuskaQuant Space |
+| [halo-ws-f-sft-v2](https://huggingface.co/Tonic/halo-ws-f-sft-v2) | F weight-bit-writer LoRA (Qwen3-4B) — the writer behind materialized models + EuskalQuant Space |
 
 ## Datasets (14)
 
@@ -72,14 +72,14 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 
 ## Spaces & collection
 
-- [euskaquant](https://huggingface.co/spaces/Tonic/euskaquant)
+- [euskalquant](https://huggingface.co/spaces/Tonic/euskalquant)
 - [halo-weightspace](https://huggingface.co/spaces/Tonic/halo-weightspace)
-- Collection: https://huggingface.co/collections/Tonic/euskaquant-halo-weight-space-assets
+- Collection: https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets
 
 ## Code & docs (this repo, branch `submission`)
 
 - `competition/daytona_multimodel.py` (W/F SFT), `daytona_fullgen.py` (full generation, resumable shards), `daytona_materialize.py`, `daytona_eval_h2h.py`, `daytona_eval_qa.py`, `mini_openai_server.py`, kernel harnesses (`kernelgen*.py`, `kernel_bench.py`, ...)
-- `competition/euskaquant/` — the make-your-own-model Space app + runbook
+- `competition/euskalquant/` — the make-your-own-model Space app + runbook
 - `EXPLAINER.md` (narrative + animation brief), `RESULTS.md` (auto-generated results), `INVENTORY_AND_PROPOSAL.md`, `ASSETS.md` (this file), `docs/pipeline.svg`, `competition/SUBMISSION.md`
 
 ## Headline results
