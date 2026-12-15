@@ -42,6 +42,7 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | [halo-ws-f-demo-ckpt100](https://huggingface.co/Tonic/halo-ws-f-demo-ckpt100) | F demo writer ckpt100 |
 | [halo-ws-f-demo-final](https://huggingface.co/Tonic/halo-ws-f-demo-final) | F demo writer |
 | [halo-ws-f-materialized-gemma4](https://huggingface.co/Tonic/halo-ws-f-materialized-gemma4) | F-materialized gemma-4 |
+| [halo-wf-materialized-gemma4e2b](https://huggingface.co/Tonic/halo-wf-materialized-gemma4e2b) | W+F materialized gemma-4-E2B (ppl **0.8606**, MMLU **+0.026**, 0.78x smaller) |
 | [halo-ws-f-materialized-gemma4e2b](https://huggingface.co/Tonic/halo-ws-f-materialized-gemma4e2b) | F-materialized gemma-4-E2B (MMLU +0.010) |
 | [halo-ws-f-materialized-gptoss20b](https://huggingface.co/Tonic/halo-ws-f-materialized-gptoss20b) | F-materialized gpt-oss-20b (ppl 1.0000) |
 | [halo-ws-f-materialized-luciole1b](https://huggingface.co/Tonic/halo-ws-f-materialized-luciole1b) | F-materialized Luciole-1B (layer-slice arm) |
@@ -93,4 +94,5 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | W+F wf-v2 weights size | 8.05 GB, identical to origin |
 | F-materialized gptoss20b size | **13.76 GB vs 41.27 GB origin (3.0x smaller, generated mxfp4 blocks)** |
 | Full Luciole-1B (all weights generated) | 2.64 GB (same as origin), ppl ratio 0.848, MMLU +0.063 |
+| W+F gemma4e2b | ppl ratio **0.8606**, MMLU +0.026, 0.78x smaller |
 | 20% partial Luciole-1B | ppl ratio 0.847 |

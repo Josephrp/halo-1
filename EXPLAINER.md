@@ -63,6 +63,7 @@ Every produced model is compared against the **correct per-family ancestor** (it
 | `halo-ws-f-materialized-v2` (F-only) | 8.04 GB vs origin 8.04 GB | ppl 1.1081 vs 1.1079 (1.0001), MMLU **0.423 vs 0.413 (+0.010)** |
 | `halo-ws-f-materialized-x` | 8.04 GB vs origin 8.04 GB | ppl ratio 1.0001, MMLU +0.010 |
 | `halo-ws-f-materialized-gemma4e2b` | 10.25 GB vs origin 10.25 GB | ppl 1.2870 vs 1.2869 (1.0001), MMLU **0.397 vs 0.387 (+0.010)** |
+| `halo-wf-materialized-gemma4e2b` (W+F) | 8.04 GB vs origin 10.25 GB (**0.78x smaller**) | ppl ratio **0.8606**, MMLU **+0.026** |
 | `halo-ws-f-materialized-gptoss20b` | 13.76 GB vs origin 41.27 GB | ppl 1.6748 vs 1.6748 (1.0000); **13.76 GB vs 41.27 GB origin — 3.0x smaller** (generated mxfp4-quantized blocks) |
 | `halo-ws-f-materialized-luciole1b` | 2.64 GB vs origin 2.64 GB | ppl ratio 1.0000 |
 | `halo-kernel-w-sft-fast-merged` (W-only) | 8.04 GB vs origin 8.04 GB | ppl ratio 1.0000, MMLU -0.090; kernels pass@1 **1.000 vs 0.375**, speed **3.21x vs 0.99x** |
