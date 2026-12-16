@@ -44,3 +44,5 @@ Generated 2026-12-16 13:54 UTC. Every row links to its JSON in [Tonic/halo-demo-
 | `Tonic/halo-full-partial-luciole1b` (20%) | 0.847 | - | h2h_full-partial.json |
 | `Tonic/halo-full-luciole1b-i4-dq` (int4 artifact, bf16-dequantized) | 1.838 | -0.010 | h2h_full-i4*.json |
 | `Tonic/halo-full-luciole1b-i4-dq` int4 fidelity vs bf16 full | rel Frobenius **0.0059** | n=1000 MMLU -0.032 | i4_fidelity_full-i4.json |
+| `Tonic/halo-full-luciole1b-i4` **native int4** (no dequant) vs parent bf16 | ppl **2.2590 vs 1.3547** (ratio 1.668) | MMLU n=300 **0.237 vs 0.323** | quant_compare_i4-vs-gguf.json |
+| same harness: HF shelf GGUF Q4_K_M of the parent | ppl 1.4173 | MMLU n=300 0.260 | quant_compare_i4-vs-gguf.json |

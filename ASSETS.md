@@ -10,7 +10,7 @@ Generated 2026-12-16 13:17 UTC from live HuggingFace state. Everything below is 
 | Model | Role |
 |---|---|
 | [halo-full-luciole1b](https://huggingface.co/Tonic/halo-full-luciole1b) | FULL 1B model, every weight block F-generated — first model materialized entirely non-deterministically (ppl 0.848, MMLU +0.063) |
-| [halo-full-luciole1b-i4](https://huggingface.co/Tonic/halo-full-luciole1b-i4) | Compact int4 artifact of the fully generated Luciole-1B (raw emitted 4-bit codes + scales, block=64) — ~2.1 GB vs 2.65 GB bf16 |
+| [halo-full-luciole1b-i4](https://huggingface.co/Tonic/halo-full-luciole1b-i4) | Compact int4 artifact of the fully generated Luciole-1B (raw emitted 4-bit codes + scales, block=64) — ~2.1 GB vs 2.65 GB bf16; native-int4 eval ppl 2.2590 / MMLU 0.237 (vs parent 1.3547 / 0.323, vs HF GGUF Q4_K_M 1.4173 / 0.260) |
 | [halo-full-luciole1b-i4-dq](https://huggingface.co/Tonic/halo-full-luciole1b-i4-dq) | bf16-dequantized eval copy of the int4 artifact (ppl ratio 1.843, MMLU -0.010 vs ancestor) |
 | [halo-full-partial-luciole1b](https://huggingface.co/Tonic/halo-full-partial-luciole1b) | 20% partial checkpoint of the full generation (ppl ratio 0.847) |
 | [halo-kernel-sft-r1](https://huggingface.co/Tonic/halo-kernel-sft-r1) | W LoRA, r1 variant |
