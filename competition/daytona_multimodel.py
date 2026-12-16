@@ -63,6 +63,10 @@ def main(base: str, name: str, task: str, out_repo: str, epochs: float) -> dict:
 
     api = HfApi()
     data_repo, data_file = TASKS[task]
+    import os as _os2
+    _td = _os2.environ.get("TASK_DATA")  # "repo|file" override (e.g. merged kernel-traj for E4B)
+    if _td:
+        data_repo, data_file = _td.split("|", 1)
     src = Path(hf_hub_download(data_repo, data_file, repo_type="dataset"))
     msg_path = Path(f"/tmp/mm_{task}.jsonl")
     n = to_messages(src, msg_path)

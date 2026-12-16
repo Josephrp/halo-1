@@ -92,7 +92,7 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
 
 def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo: str,
         prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "",
-        prompt_mode: str = "values", skip_embed: bool = False) -> dict:
+        prompt_mode: str = "values", skip_embed: bool = False, name_filter: str = "") -> dict:
     import os
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -104,6 +104,8 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     api.create_repo(repo_id=repo, repo_type="dataset", exist_ok=True)
 
     all_blocks = enumerate_blocks(base, skip_embed=skip_embed)
+    if name_filter:
+        all_blocks = [b for b in all_blocks if name_filter in b["name"]]
     blocks = all_blocks[shard::nshards]
     if max_blocks > 0:
         blocks = blocks[:max_blocks]
@@ -411,6 +413,7 @@ def main():
     g.add_argument("--subfolder", default="")
     g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "short", "stats", "fixed"])
     g.add_argument("--skip-embed", action="store_true")
+    g.add_argument("--name-filter", default="", help="only blocks whose tensor name contains this substring (e.g. language_model)")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
@@ -426,7 +429,8 @@ def main():
     gen.t0 = time.time()
     if a.cmd == "gen":
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
-                             a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed), indent=1))
+                             a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed,
+                             a.name_filter), indent=1))
     else:
         print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder, bits=(4 if a.int4 else a.bits)), indent=1))
 
