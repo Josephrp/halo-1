@@ -96,4 +96,4 @@ Generated 2026-12-16 13:17 UTC from live HuggingFace state. Everything below is 
 | W+F (wf-v2) MMLU | +0.040 (0.460 vs 0.420), ppl ratio 1.0038 |
 | Full Luciole-1B (all weights generated) | ppl ratio 0.848, MMLU +0.063 |
 | 20% partial Luciole-1B | ppl ratio 0.847 |
-| Full Luciole-1B int4 artifact (raw generated 4-bit codes) | -dq eval: ppl ratio 1.843, MMLU -0.010 |
+| Full Luciole-1B int4 artifact (raw generated 4-bit codes) | -dq: ppl 1.843, MMLU n=1000 -0.032, weight fidelity 0.0059 vs bf16 |

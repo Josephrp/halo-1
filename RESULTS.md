@@ -1,6 +1,6 @@
 # Halo ft-hf - Results (auto-generated from Tonic/halo-demo-v1)
 
-Generated 2026-12-16 13:15 UTC. Every row links to its JSON in [Tonic/halo-demo-v1](https://huggingface.co/datasets/Tonic/halo-demo-v1).
+Generated 2026-12-16 13:54 UTC. Every row links to its JSON in [Tonic/halo-demo-v1](https://huggingface.co/datasets/Tonic/halo-demo-v1).
 
 | Label | Base model | Metric | Result | JSON |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Generated 2026-12-16 13:15 UTC. Every row links to its JSON in [Tonic/halo-demo-
 | f-mat-v2 |  | 8.04 GB (origin 8.04 GB) | MMLU val QA n=300 | **dacc +0.010 (0.423 vs 0.413)** | [h2h_f-mat-v2_qa.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_f-mat-v2_qa.json) |
 | f-mat-x | Qwen/Qwen3-4B-Instruct-2507 | 8.04 GB (origin 8.04 GB) | perplexity | **ratio 0.9999 (ppl 1.1080 vs 1.1081)** | [h2h_f-mat-x.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_f-mat-x.json) |
 | f-mat-x |  | 8.04 GB (origin 8.04 GB) | MMLU val QA n=300 | **dacc +0.010 (0.423 vs 0.413)** | [h2h_f-mat-x_qa.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_f-mat-x_qa.json) |
+| full-i4-n1000 |  |  | MMLU val QA n=300 | **dacc -0.032 (0.098 vs 0.13)** | [h2h_full-i4-n1000_qa.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_full-i4-n1000_qa.json) |
 | full-i4 | OpenLLM-France/Luciole-1B-Instruct-1.1 | 2.65 GB (origin 2.65 GB) | perplexity | **ratio 1.8425 (ppl 2.6501 vs 1.4383)** | [h2h_full-i4.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_full-i4.json) |
 | full-i4 |  | 2.65 GB (origin 2.65 GB) | MMLU val QA n=300 | **dacc -0.010 (0.11 vs 0.12)** | [h2h_full-i4_qa.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_full-i4_qa.json) |
 | full-luciole1b | OpenLLM-France/Luciole-1B-Instruct-1.1 | 2.64 GB (origin 2.64 GB) | perplexity | **ratio 0.8478 (ppl 1.2224 vs 1.4418)** | [h2h_full-luciole1b.json](https://huggingface.co/datasets/Tonic/halo-demo-v1/blob/main/h2h_full-luciole1b.json) |
@@ -42,3 +43,4 @@ Generated 2026-12-16 13:15 UTC. Every row links to its JSON in [Tonic/halo-demo-
 | `Tonic/halo-full-luciole1b` | **0.848** | **+0.063** | h2h_full-luciole1b*.json |
 | `Tonic/halo-full-partial-luciole1b` (20%) | 0.847 | - | h2h_full-partial.json |
 | `Tonic/halo-full-luciole1b-i4-dq` (int4 artifact, bf16-dequantized) | 1.838 | -0.010 | h2h_full-i4*.json |
+| `Tonic/halo-full-luciole1b-i4-dq` int4 fidelity vs bf16 full | rel Frobenius **0.0059** | n=1000 MMLU -0.032 | i4_fidelity_full-i4.json |
