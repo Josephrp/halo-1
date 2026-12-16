@@ -319,29 +319,58 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     log.info("pushed %s", out_repo)
     result = {"n_written": n_written, "ppl_ratio": ppl_full / ppl_base}
     if bits:
-        # fake-quantize the (generated) float weights to int{bits}, publish codes+scales,
-        # then publish a bf16-dequantized copy for the eval harnesses
+        # Publish an int{bits} artifact. When bits == the emitter's payload bits (4),
+        # assemble the codes DIRECTLY from the generated payloads (no dequant->requant
+        # round trip): tensors fully covered by payloads keep their original int4 codes
+        # and scales at the payload block size; anything not covered is fake-quantized
+        # from the float weights at the same block size. Then publish a bf16-dequantized
+        # copy for the eval harnesses.
         import numpy as np
         from competition.wsgen import quantize_block_codes
         from safetensors.torch import save_file as _save_file
+        use_raw = (bits == BITS)
+        qblock = BLOCK if use_raw else 256
+        # per-tensor payload coverage: name -> {offset: payload}
+        cover: dict[str, dict[int, dict]] = {}
+        if use_raw:
+            for bid, (name, off, pl) in decoded.items():
+                cover.setdefault(name, {})[off] = pl
         codes: dict = {}
         meta: dict = {}
+        n_raw = 0
         for name, t in model.state_dict().items():
             if not t.is_floating_point():
                 continue
+            size = t.numel()
+            chunks = cover.get(name, {})
+            if chunks and sum(min(CHUNK, size - o) for o in chunks) == size and all(o % CHUNK == 0 for o in chunks):
+                # fully covered by generated payloads: reuse the original codes/scales
+                flat_q, scales = [], []
+                for o in sorted(chunks):
+                    for b in chunks[o].get("blocks", []):
+                        flat_q.extend(b.get("q", []))
+                        scales.append(b.get("scale", 1.0))
+                if len(flat_q) == size:
+                    codes[name] = torch.tensor(flat_q, dtype=torch.int8).reshape(t.shape)
+                    meta[name] = scales
+                    n_raw += 1
+                    continue
             w = t.detach().to("cpu", torch.float32).numpy()
-            qs, scales = quantize_block_codes(w, bits=bits, block=256, pin=True)
+            qs, scales = quantize_block_codes(w, bits=bits, block=qblock, pin=True)
             flat_q = [q for block in qs for q in block]
             codes[name] = torch.tensor(flat_q, dtype=torch.int8).reshape(t.shape)
             meta[name] = scales
+        log.info("int%d artifact: %d/%d tensors from raw generated codes, block=%d",
+                 bits, n_raw, len(codes), qblock)
         api.create_repo(repo_id=out_repo, repo_type="model", exist_ok=True)
-        qdir = Path("/tmp/matfull-i4"); qdir.mkdir(parents=True, exist_ok=True)
+        qdir = Path(f"/tmp/matfull-i{bits}"); qdir.mkdir(parents=True, exist_ok=True)
         _save_file(codes, str(qdir / "model.safetensors"))
-        (qdir / "quant_meta.json").write_text(json.dumps({"bits": bits, "block": 256, "pin": True, "scales": meta}))
+        (qdir / "quant_meta.json").write_text(json.dumps({"bits": bits, "block": qblock, "pin": True, "scales": meta}))
         model.config.to_json_file(str(qdir / "config.json"))
         tok.save_pretrained(str(qdir))
         api.upload_folder(folder_path=str(qdir), repo_id=out_repo, repo_type="model",
-                          commit_message=f"int{bits} fake-quant artifact (codes + quant_meta)")
+                          commit_message=f"int{bits} artifact (codes + quant_meta"
+                                         + (", raw generated codes" if use_raw else ", fake-quantized") + ")")
         with torch.no_grad():
             for name, t in model.state_dict().items():
                 if name not in codes:
@@ -349,8 +378,8 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
                 scales = meta[name]
                 q = codes[name].to(torch.float32).reshape(-1).numpy()
                 dq = np.empty_like(q)
-                for i, start in enumerate(range(0, q.shape[0], 256)):
-                    dq[start: start + 256] = q[start: start + 256] * scales[i]
+                for i, start in enumerate(range(0, q.shape[0], qblock)):
+                    dq[start: start + qblock] = q[start: start + qblock] * scales[i]
                 t.copy_(torch.tensor(dq.reshape(t.shape)).to(t.dtype))
         dq_repo = out_repo + "-dq"
         api.create_repo(repo_id=dq_repo, repo_type="model", exist_ok=True)
