@@ -35,6 +35,13 @@ class QuantLinear(nn.Module):
         else:
             self.bias = None
 
+    def weight(self):
+        # materialized dequantized weight (used only by HF internals / debug)
+        codes = self.codes.to(torch.float32).reshape(-1)
+        sc = self.scales.to(torch.float32)
+        w = (codes.view(-1, self.block) * sc.unsqueeze(1)).reshape(self.codes.shape)
+        return w
+
     def forward(self, x):
         import torch
         codes = self.codes                                    # int8 [out, in]
@@ -85,7 +92,7 @@ def load_i4_native(repo: str):
                 sc = torch.tensor(scales[name], dtype=torch.float32)
                 w = codes[name].to(torch.float32).reshape(-1).view(-1, block) * sc.unsqueeze(1)
                 t.copy_(w.reshape(t.shape).to(t.dtype))
-    model = model.to(torch.bfloat16).cuda()
+    model = model.to(torch.bfloat16).cuda().eval()
     log.info("native int4: wrapped %d linears (codes kept int8), block=%d", replaced, block)
     return model
 

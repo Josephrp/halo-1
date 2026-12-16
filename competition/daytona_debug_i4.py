@@ -14,7 +14,7 @@ dq = load_file(hf_hub_download("Tonic/halo-full-luciole1b-i4-dq", "model.safeten
 name = "model.layers.0.self_attn.q_proj"
 mod = m
 for p in name.split("."): mod = getattr(mod, p)
-w_eff = mod.weight() if callable(getattr(mod, "weight", None)) else mod.weight
+w_eff = mod.weight()
 w_ref = dq[name + ".weight"].to(torch.float32)
 print("q_proj eff-vs-dq rel err:", float(torch.linalg.norm(w_eff - w_ref) / torch.linalg.norm(w_ref)))
 emb = dq["model.embed_tokens.weight"].to(torch.float32)
