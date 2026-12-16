@@ -45,16 +45,21 @@ class QuantLinear(nn.Module):
     def forward(self, x):
         import torch
         codes = self.codes                                    # int8 [out, in]
-        sc = self.scales
-        xf = x.to(torch.float32).reshape(-1, x.shape[-1])     # [N, in]
-        y = torch.zeros(xf.shape[0], codes.shape[0], dtype=torch.float32, device=x.device)
-        for b0 in range(0, codes.shape[1], self.block):
-            b1 = min(b0 + self.block, codes.shape[1])
-            w = codes[:, b0:b1].to(torch.float32) * sc[b0 // self.block]   # dequant this block only
+        out_f, in_f = codes.shape
+        if in_f % self.block:
+            # ragged last block: fall back to one materialized dequant
+            return (x.to(torch.float32) @ self.weight().t() + (self.bias.to(x.device) if self.bias is not None else 0)).to(x.dtype)
+        # scales are per flat 64-block: sc.view(out, in//block) gives per-row col-block scales
+        sc = self.scales.to(torch.float32).view(out_f, in_f // self.block)
+        xf = x.to(torch.float32).reshape(-1, in_f)            # [N, in]
+        y = torch.zeros(xf.shape[0], out_f, dtype=torch.float32, device=x.device)
+        for j in range(in_f // self.block):
+            b0, b1 = j * self.block, (j + 1) * self.block
+            w = codes[:, b0:b1].to(torch.float32) * sc[:, j:j + 1]       # dequant this col-block only
             y += xf[:, b0:b1] @ w.t()
         if self.bias is not None:
             y = y + self.bias.to(x.device)
-        return y.to(x.dtype).reshape(*x.shape[:-1], codes.shape[0])
+        return y.to(x.dtype).reshape(*x.shape[:-1], out_f)
 
 
 def load_i4_native(repo: str):
