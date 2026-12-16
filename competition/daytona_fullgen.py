@@ -302,8 +302,8 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     torch.cuda.empty_cache()
     log.info("ppl full=%.4f base=%.4f ratio=%.5f", ppl_full, ppl_base, ppl_full / ppl_base)
 
+    api.create_repo(repo_id=out_repo, repo_type="model", exist_ok=True)
     if not bits:
-        api.create_repo(repo_id=out_repo, exist_ok=True)
         try:
             model.push_to_hub(out_repo, safe_serialization=True)
         except TypeError:
