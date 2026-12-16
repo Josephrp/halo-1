@@ -161,8 +161,7 @@ def main():
     ap.add_argument("--base", default=BASE)
     ap.add_argument("--skip-train", action="store_true")
     a = ap.parse_args()
-    global BASE
-    BASE = a.base
+    globals()["BASE"] = a.base
 
     res = {"base": BASE, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     log.info("phase A: block census")
