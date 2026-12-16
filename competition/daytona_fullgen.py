@@ -92,7 +92,8 @@ def _load_chunks(blocks: list[dict]) -> dict[str, list]:
 
 def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo: str,
         prefix: str, max_blocks: int = -1, max_new_tokens: int = 2048, subfolder: str = "",
-        prompt_mode: str = "values", skip_embed: bool = False, name_filter: str = "") -> dict:
+        prompt_mode: str = "values", skip_embed: bool = False, name_filter: str = "",
+        host_base: str = "") -> dict:
     import os
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -133,11 +134,12 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
         todo = todo[:max_blocks]
 
     chunks = _load_chunks(todo) if prompt_mode in ("values", "hex", "short", "stats") else {}
-    tok = AutoTokenizer.from_pretrained(base)
+    host = host_base or base  # the writer LoRA is hosted on host_base (e.g. Qwen3-4B), not the target checkpoint
+    tok = AutoTokenizer.from_pretrained(host)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
     tok.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16, device_map="auto")
+    model = AutoModelForCausalLM.from_pretrained(host, torch_dtype=torch.bfloat16, device_map="auto")
     if adapter_repo:
         model = PeftModel.from_pretrained(model, adapter_repo, subfolder=subfolder or None)
     model.eval()
@@ -414,6 +416,7 @@ def main():
     g.add_argument("--prompt-mode", default="values", choices=["values", "hex", "short", "stats", "fixed"])
     g.add_argument("--skip-embed", action="store_true")
     g.add_argument("--name-filter", default="", help="only blocks whose tensor name contains this substring (e.g. language_model)")
+    g.add_argument("--host-base", default="", help="model that hosts the writer LoRA (default: --base)")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
@@ -430,7 +433,7 @@ def main():
     if a.cmd == "gen":
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
                              a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed,
-                             a.name_filter), indent=1))
+                             a.name_filter, a.host_base), indent=1))
     else:
         print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder, bits=(4 if a.int4 else a.bits)), indent=1))
 
