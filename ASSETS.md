@@ -1,15 +1,17 @@
 # ASSETS — complete catalogue of the Halo ft-hf weight-space project
 
-Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is public.
+Generated 2026-12-16 13:17 UTC from live HuggingFace state. Everything below is public.
 
-**Collection (euskalquant catalogue):** https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets — every asset below is in it.
-**Spaces:** explainer + 18 s concept film: https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model app: https://huggingface.co/spaces/Tonic/euskalquant
+**Collection (euskaquant catalogue):** https://huggingface.co/collections/Tonic/euskaquant-halo-weight-space-assets — every asset below is in it.
+**Spaces:** explainer + 18 s concept film: https://huggingface.co/spaces/Tonic/halo-weightspace · make-your-own-model app: https://huggingface.co/spaces/Tonic/euskaquant
 
-## Models (43)
+## Models (47)
 
 | Model | Role |
 |---|---|
 | [halo-full-luciole1b](https://huggingface.co/Tonic/halo-full-luciole1b) | FULL 1B model, every weight block F-generated — first model materialized entirely non-deterministically (ppl 0.848, MMLU +0.063) |
+| [halo-full-luciole1b-i4](https://huggingface.co/Tonic/halo-full-luciole1b-i4) | Compact int4 artifact of the fully generated Luciole-1B (raw emitted 4-bit codes + scales, block=64) — ~2.1 GB vs 2.65 GB bf16 |
+| [halo-full-luciole1b-i4-dq](https://huggingface.co/Tonic/halo-full-luciole1b-i4-dq) | bf16-dequantized eval copy of the int4 artifact (ppl ratio 1.843, MMLU -0.010 vs ancestor) |
 | [halo-full-partial-luciole1b](https://huggingface.co/Tonic/halo-full-partial-luciole1b) | 20% partial checkpoint of the full generation (ppl ratio 0.847) |
 | [halo-kernel-sft-r1](https://huggingface.co/Tonic/halo-kernel-sft-r1) | W LoRA, r1 variant |
 | [halo-kernel-w-sft](https://huggingface.co/Tonic/halo-kernel-w-sft) | W kernel-writer LoRA (base) |
@@ -20,6 +22,7 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | [halo-kernel-w-sft-fast-merged](https://huggingface.co/Tonic/halo-kernel-w-sft-fast-merged) | w-sft-fast merged into Qwen3-4B |
 | [halo-kernel-w-sft-gemma4](https://huggingface.co/Tonic/halo-kernel-w-sft-gemma4) | W LoRA (gemma-4) |
 | [halo-kernel-w-sft-gemma4e2b](https://huggingface.co/Tonic/halo-kernel-w-sft-gemma4e2b) | W LoRA (gemma-4-E2B) |
+| [halo-kernel-w-sft-gemma4e2b-merged](https://huggingface.co/Tonic/halo-kernel-w-sft-gemma4e2b-merged) | supporting experiment artifact |
 | [halo-kernel-w-sft-gptoss20b](https://huggingface.co/Tonic/halo-kernel-w-sft-gptoss20b) | W LoRA (gpt-oss-20b) |
 | [halo-kernel-w-sft-gptoss20b-attn](https://huggingface.co/Tonic/halo-kernel-w-sft-gptoss20b-attn) | W LoRA (gpt-oss-20b, attention-only) |
 | [halo-kernel-w-sft-luciole1b](https://huggingface.co/Tonic/halo-kernel-w-sft-luciole1b) | W LoRA (Luciole-1B) |
@@ -37,12 +40,12 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | [halo-kernel-ziburu-large-bit-s731-a0](https://huggingface.co/Tonic/halo-kernel-ziburu-large-bit-s731-a0) | F bit-writer variant |
 | [halo-kernel-ziburu-large-bit-s731-a0p5](https://huggingface.co/Tonic/halo-kernel-ziburu-large-bit-s731-a0p5) | supporting experiment artifact |
 | [halo-wf-materialized-fast](https://huggingface.co/Tonic/halo-wf-materialized-fast) | W+F materialized Qwen3-4B, fast W arm (ppl 0.9998) |
+| [halo-wf-materialized-gemma4e2b](https://huggingface.co/Tonic/halo-wf-materialized-gemma4e2b) | supporting experiment artifact |
 | [halo-wf-materialized-v2](https://huggingface.co/Tonic/halo-wf-materialized-v2) | W+F materialized Qwen3-4B (MMLU +0.040) |
 | [halo-ws-demo-qwen3-0.6b-i4](https://huggingface.co/Tonic/halo-ws-demo-qwen3-0.6b-i4) | demo materialized Qwen3-0.6B |
 | [halo-ws-f-demo-ckpt100](https://huggingface.co/Tonic/halo-ws-f-demo-ckpt100) | F demo writer ckpt100 |
 | [halo-ws-f-demo-final](https://huggingface.co/Tonic/halo-ws-f-demo-final) | F demo writer |
 | [halo-ws-f-materialized-gemma4](https://huggingface.co/Tonic/halo-ws-f-materialized-gemma4) | F-materialized gemma-4 |
-| [halo-wf-materialized-gemma4e2b](https://huggingface.co/Tonic/halo-wf-materialized-gemma4e2b) | W+F materialized gemma-4-E2B (ppl **0.8606**, MMLU **+0.026**, 0.78x smaller) |
 | [halo-ws-f-materialized-gemma4e2b](https://huggingface.co/Tonic/halo-ws-f-materialized-gemma4e2b) | F-materialized gemma-4-E2B (MMLU +0.010) |
 | [halo-ws-f-materialized-gptoss20b](https://huggingface.co/Tonic/halo-ws-f-materialized-gptoss20b) | F-materialized gpt-oss-20b (ppl 1.0000) |
 | [halo-ws-f-materialized-luciole1b](https://huggingface.co/Tonic/halo-ws-f-materialized-luciole1b) | F-materialized Luciole-1B (layer-slice arm) |
@@ -52,7 +55,7 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | [halo-ws-f-sft-gemma4e2b](https://huggingface.co/Tonic/halo-ws-f-sft-gemma4e2b) | F writer LoRA (gemma-4-E2B) |
 | [halo-ws-f-sft-gptoss20b](https://huggingface.co/Tonic/halo-ws-f-sft-gptoss20b) | F writer LoRA (gpt-oss-20b) |
 | [halo-ws-f-sft-luciole1b](https://huggingface.co/Tonic/halo-ws-f-sft-luciole1b) | F writer LoRA (Luciole-1B) — writer of the full 1B generation |
-| [halo-ws-f-sft-v2](https://huggingface.co/Tonic/halo-ws-f-sft-v2) | F weight-bit-writer LoRA (Qwen3-4B) — the writer behind materialized models + EuskalQuant Space |
+| [halo-ws-f-sft-v2](https://huggingface.co/Tonic/halo-ws-f-sft-v2) | F weight-bit-writer LoRA (Qwen3-4B) — the writer behind materialized models + EuskaQuant Space |
 
 ## Datasets (14)
 
@@ -73,14 +76,14 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 
 ## Spaces & collection
 
-- [euskalquant](https://huggingface.co/spaces/Tonic/euskalquant)
+- [euskaquant](https://huggingface.co/spaces/Tonic/euskaquant)
 - [halo-weightspace](https://huggingface.co/spaces/Tonic/halo-weightspace)
-- Collection: https://huggingface.co/collections/Tonic/euskalquant-halo-weight-space-assets
+- Collection: https://huggingface.co/collections/Tonic/euskaquant-halo-weight-space-assets
 
 ## Code & docs (this repo, branch `submission`)
 
 - `competition/daytona_multimodel.py` (W/F SFT), `daytona_fullgen.py` (full generation, resumable shards), `daytona_materialize.py`, `daytona_eval_h2h.py`, `daytona_eval_qa.py`, `mini_openai_server.py`, kernel harnesses (`kernelgen*.py`, `kernel_bench.py`, ...)
-- `competition/euskalquant/` — the make-your-own-model Space app + runbook
+- `competition/euskaquant/` — the make-your-own-model Space app + runbook
 - `EXPLAINER.md` (narrative + animation brief), `RESULTS.md` (auto-generated results), `INVENTORY_AND_PROPOSAL.md`, `ASSETS.md` (this file), `docs/pipeline.svg`, `competition/SUBMISSION.md`
 
 ## Headline results
@@ -91,8 +94,6 @@ Generated 2026-12-14 12:36 UTC from live HuggingFace state. Everything below is 
 | F-materialized ppl ratio (Qwen3-4B, gemma-4-E2B) | 1.0001 |
 | F-materialized MMLU delta | +0.010 |
 | W+F (wf-v2) MMLU | +0.040 (0.460 vs 0.420), ppl ratio 1.0038 |
-| W+F wf-v2 weights size | 8.05 GB, identical to origin |
-| F-materialized gptoss20b size | **13.76 GB vs 41.27 GB origin (3.0x smaller, generated mxfp4 blocks)** |
-| Full Luciole-1B (all weights generated) | 2.64 GB (same as origin), ppl ratio 0.848, MMLU +0.063 |
-| W+F gemma4e2b | ppl ratio **0.8606**, MMLU +0.026, 0.78x smaller |
+| Full Luciole-1B (all weights generated) | ppl ratio 0.848, MMLU +0.063 |
 | 20% partial Luciole-1B | ppl ratio 0.847 |
+| Full Luciole-1B int4 artifact (raw generated 4-bit codes) | -dq eval: ppl ratio 1.843, MMLU -0.010 |
