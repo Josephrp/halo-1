@@ -213,7 +213,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     return summary
 
 
-def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str, w_subfolder: str = "", int4: bool = False) -> dict:
+def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str, w_subfolder: str = "", bits: int = 0) -> dict:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
@@ -302,7 +302,7 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     torch.cuda.empty_cache()
     log.info("ppl full=%.4f base=%.4f ratio=%.5f", ppl_full, ppl_base, ppl_full / ppl_base)
 
-    if not int4:
+    if not bits:
         api.create_repo(repo_id=out_repo, exist_ok=True)
         try:
             model.push_to_hub(out_repo, safe_serialization=True)
@@ -318,8 +318,8 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
                 commit_message="fullgen summary")
     log.info("pushed %s", out_repo)
     result = {"n_written": n_written, "ppl_ratio": ppl_full / ppl_base}
-    if int4:
-        # fake-quantize the (generated) float weights to int4, publish codes+scales,
+    if bits:
+        # fake-quantize the (generated) float weights to int{bits}, publish codes+scales,
         # then publish a bf16-dequantized copy for the eval harnesses
         import numpy as np
         from competition.wsgen import quantize_block_codes
@@ -330,18 +330,18 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
             if not t.is_floating_point():
                 continue
             w = t.detach().to("cpu", torch.float32).numpy()
-            qs, scales = quantize_block_codes(w, bits=4, block=256, pin=True)
+            qs, scales = quantize_block_codes(w, bits=bits, block=256, pin=True)
             flat_q = [q for block in qs for q in block]
             codes[name] = torch.tensor(flat_q, dtype=torch.int8).reshape(t.shape)
             meta[name] = scales
         api.create_repo(repo_id=out_repo, repo_type="model", exist_ok=True)
         qdir = Path("/tmp/matfull-i4"); qdir.mkdir(parents=True, exist_ok=True)
         _save_file(codes, str(qdir / "model.safetensors"))
-        (qdir / "quant_meta.json").write_text(json.dumps({"bits": 4, "block": 256, "pin": True, "scales": meta}))
+        (qdir / "quant_meta.json").write_text(json.dumps({"bits": bits, "block": 256, "pin": True, "scales": meta}))
         model.config.to_json_file(str(qdir / "config.json"))
         tok.save_pretrained(str(qdir))
         api.upload_folder(folder_path=str(qdir), repo_id=out_repo, repo_type="model",
-                          commit_message="int4 fake-quant artifact (codes + quant_meta)")
+                          commit_message=f"int{bits} fake-quant artifact (codes + quant_meta)")
         with torch.no_grad():
             for name, t in model.state_dict().items():
                 if name not in codes:
@@ -359,12 +359,12 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
         except TypeError:
             model.push_to_hub(dq_repo)
         tok.push_to_hub(dq_repo)
-        upload_file(path_or_fileobj=json.dumps({"n_blocks_written": n_written, "int4": True,
+        upload_file(path_or_fileobj=json.dumps({"n_blocks_written": n_written, "int%d" % bits: True,
                                                 "ppl_ratio": ppl_full / ppl_base, "base": base}).encode(),
                     path_in_repo="fullgen_summary.json", repo_id=dq_repo,
-                    commit_message="int4-dequantized full model summary")
-        log.info("pushed int4 artifact %s and dequantized %s", out_repo, dq_repo)
-        result["int4_repo"] = out_repo
+                    commit_message=f"int{bits}-dequantized full model summary")
+        log.info("pushed int%d artifact %s and dequantized %s", bits, out_repo, dq_repo)
+        result["int%d_repo" % bits] = out_repo
         result["dequant_repo"] = dq_repo
     return result
 
@@ -393,7 +393,8 @@ def main():
     m.add_argument("--nshards", type=int, default=1)
     m.add_argument("--w-adapter", default="")
     m.add_argument("--w-subfolder", default="")
-    m.add_argument("--int4", action="store_true", help="also publish an int4 fake-quantized artifact + dequantized eval copy")
+    m.add_argument("--int4", action="store_true", help="shorthand for --bits 4")
+    m.add_argument("--bits", type=int, default=0, help="also publish an intN fake-quantized artifact + dequantized eval copy")
     m.add_argument("--out", required=True)
     a = ap.parse_args()
     import time
@@ -402,7 +403,7 @@ def main():
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
                              a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed), indent=1))
     else:
-        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder, int4=a.int4), indent=1))
+        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder, bits=(4 if a.int4 else a.bits)), indent=1))
 
 
 if __name__ == "__main__":
