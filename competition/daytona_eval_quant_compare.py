@@ -63,25 +63,24 @@ def load_i4_native(repo: str):
     block = meta["block"]
     scales = meta["scales"]
     model = AutoModelForCausalLM.from_config(cfg, torch_dtype=torch.float32)
-    sd = model.state_dict()
     replaced = 0
     linear_names = set()
     for name, mod in list(model.named_modules()):
         if isinstance(mod, nn.Linear) and name + ".weight" in codes:
             linear_names.add(name + ".weight")
             q = QuantLinear(codes[name + ".weight"], scales[name + ".weight"], block,
-                            bias=sd.get(name + ".bias"))
+                            bias=None)
             parent = model
             parts = name.split(".")
             for p in parts[:-1]:
                 parent = getattr(parent, p)
             setattr(parent, parts[-1], q)
             replaced += 1
-    # every coded tensor (incl. embeddings/norms) is dequantized into the float model;
-    # linears keep their codes in the QuantLinear
+    # every non-linear coded tensor (embeddings, layernorms) is dequantized into the
+    # float model; linears keep their int8 codes in the QuantLinear modules
     with torch.no_grad():
         for name, t in model.state_dict().items():
-            if name in codes and name not in linear_names:
+            if name in codes and name not in linear_names and t.is_floating_point():
                 sc = torch.tensor(scales[name], dtype=torch.float32)
                 w = codes[name].to(torch.float32).reshape(-1).view(-1, block) * sc.unsqueeze(1)
                 t.copy_(w.reshape(t.shape).to(t.dtype))
@@ -139,11 +138,12 @@ def gguf_eval(repo: str, fname: str, n: int):
         tgt = toks[s: min(s + W, len(toks))]
         if not tgt:
             break
-        r = llm(input_ids=ctx + tgt, logprobs=len(tgt) + 1, temperature=0)
-        lps = r.get("logprobs") or []
-        for item in lps:
-            if isinstance(item, dict) and item.get("logprob") is not None:
-                total_lp += item["logprob"]; total_n += 1
+        r = llm(prompt=ctx + tgt, max_tokens=1, logprobs=len(tgt) + 1, temperature=0)
+        lps = ((r.get("choices") or [{}])[0].get("logprobs") or {})
+        toks_lp = lps.get("token_logprobs") or []
+        for lp in toks_lp[-len(tgt):]:
+            if lp is not None:
+                total_lp += lp; total_n += 1
     ppl = math.exp(-total_lp / max(1, total_n)) if total_n else None
     ds = load_dataset("cais/mmlu", "all", split=f"validation[:{n}]")
     correct = 0
