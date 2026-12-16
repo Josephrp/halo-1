@@ -213,7 +213,7 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
     return summary
 
 
-def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str, w_subfolder: str = "") -> dict:
+def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out_repo: str, w_subfolder: str = "", int4: bool = False) -> dict:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import PeftModel
@@ -302,13 +302,14 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
     torch.cuda.empty_cache()
     log.info("ppl full=%.4f base=%.4f ratio=%.5f", ppl_full, ppl_base, ppl_full / ppl_base)
 
-    api.create_repo(repo_id=out_repo, exist_ok=True)
-    try:
-        model.push_to_hub(out_repo, safe_serialization=True)
-    except TypeError:
-        # older huggingface_hub: push_to_hub() has no safe_serialization kwarg
-        model.push_to_hub(out_repo)
-    tok.push_to_hub(out_repo)
+    if not int4:
+        api.create_repo(repo_id=out_repo, exist_ok=True)
+        try:
+            model.push_to_hub(out_repo, safe_serialization=True)
+        except TypeError:
+            # older huggingface_hub: push_to_hub() has no safe_serialization kwarg
+            model.push_to_hub(out_repo)
+        tok.push_to_hub(out_repo)
     upload_file(path_or_fileobj=json.dumps({"n_blocks_written": n_written, "n_unique": len(decoded),
                                             "ppl_full": ppl_full, "ppl_base": ppl_base,
                                             "ppl_ratio": ppl_full / ppl_base, "base": base,
@@ -316,7 +317,56 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
                 path_in_repo="fullgen_summary.json", repo_id=out_repo,
                 commit_message="fullgen summary")
     log.info("pushed %s", out_repo)
-    return {"n_written": n_written, "ppl_ratio": ppl_full / ppl_base}
+    result = {"n_written": n_written, "ppl_ratio": ppl_full / ppl_base}
+    if int4:
+        # fake-quantize the (generated) float weights to int4, publish codes+scales,
+        # then publish a bf16-dequantized copy for the eval harnesses
+        import numpy as np
+        from competition.wsgen import quantize_block_codes
+        from safetensors.torch import save_file as _save_file
+        codes: dict = {}
+        meta: dict = {}
+        for name, t in model.state_dict().items():
+            if not t.is_floating_point():
+                continue
+            w = t.detach().to("cpu", torch.float32).numpy()
+            qs, scales = quantize_block_codes(w, bits=4, block=256, pin=True)
+            flat_q = [q for block in qs for q in block]
+            codes[name] = torch.tensor(flat_q, dtype=torch.int8).reshape(t.shape)
+            meta[name] = scales
+        api.create_repo(repo_id=out_repo, repo_type="model", exist_ok=True)
+        qdir = Path("/tmp/matfull-i4"); qdir.mkdir(parents=True, exist_ok=True)
+        _save_file(codes, str(qdir / "model.safetensors"))
+        (qdir / "quant_meta.json").write_text(json.dumps({"bits": 4, "block": 256, "pin": True, "scales": meta}))
+        model.config.to_json_file(str(qdir / "config.json"))
+        tok.save_pretrained(str(qdir))
+        api.upload_folder(folder_path=str(qdir), repo_id=out_repo, repo_type="model",
+                          commit_message="int4 fake-quant artifact (codes + quant_meta)")
+        with torch.no_grad():
+            for name, t in model.state_dict().items():
+                if name not in codes:
+                    continue
+                scales = meta[name]
+                q = codes[name].to(torch.float32).reshape(-1).numpy()
+                dq = np.empty_like(q)
+                for i, start in enumerate(range(0, q.shape[0], 256)):
+                    dq[start: start + 256] = q[start: start + 256] * scales[i]
+                t.copy_(torch.tensor(dq.reshape(t.shape)).to(t.dtype))
+        dq_repo = out_repo + "-dq"
+        api.create_repo(repo_id=dq_repo, repo_type="model", exist_ok=True)
+        try:
+            model.push_to_hub(dq_repo, safe_serialization=True)
+        except TypeError:
+            model.push_to_hub(dq_repo)
+        tok.push_to_hub(dq_repo)
+        upload_file(path_or_fileobj=json.dumps({"n_blocks_written": n_written, "int4": True,
+                                                "ppl_ratio": ppl_full / ppl_base, "base": base}).encode(),
+                    path_in_repo="fullgen_summary.json", repo_id=dq_repo,
+                    commit_message="int4-dequantized full model summary")
+        log.info("pushed int4 artifact %s and dequantized %s", out_repo, dq_repo)
+        result["int4_repo"] = out_repo
+        result["dequant_repo"] = dq_repo
+    return result
 
 
 def main():
@@ -343,6 +393,7 @@ def main():
     m.add_argument("--nshards", type=int, default=1)
     m.add_argument("--w-adapter", default="")
     m.add_argument("--w-subfolder", default="")
+    m.add_argument("--int4", action="store_true", help="also publish an int4 fake-quantized artifact + dequantized eval copy")
     m.add_argument("--out", required=True)
     a = ap.parse_args()
     import time
@@ -351,7 +402,7 @@ def main():
         print(json.dumps(gen(a.base, a.adapter_repo, a.shard, a.nshards, a.batch, a.repo, a.prefix,
                              a.max_blocks, a.max_new_tokens, a.subfolder, a.prompt_mode, a.skip_embed), indent=1))
     else:
-        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder), indent=1))
+        print(json.dumps(matfull(a.base, a.repo, a.prefix, a.nshards, a.w_adapter, a.out, a.w_subfolder, int4=a.int4), indent=1))
 
 
 if __name__ == "__main__":
