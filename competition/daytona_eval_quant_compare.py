@@ -6,6 +6,8 @@
 Metrics: chunked ppl on a fixed holdout text + 0-shot letter-graded MMLU val (n configurable).
 Uploads quant_compare_<label>.json to Tonic/halo-demo-v1."""
 import json, logging, math, os
+import torch
+import torch.nn as nn
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("quantcmp")
 
@@ -18,63 +20,38 @@ def _hf():
 
 
 # ---------------- native int4 torch model ----------------
-class QuantLinear:
-    """nn.Linear replacement: weights stay int8 codes + per-block scales; dequantized
-    per forward (weight-only int4 inference, nothing stored as bf16)."""
+class QuantLinear(nn.Module):
+    """nn.Linear replacement: weights stay int8 codes + per-block scales (buffers, so
+    they move with .to(device) but are never cast to bf16). Forward is a true
+    weight-only int4 path: per 64-col block, scale the int8 codes and accumulate the
+    matmul in fp32. No full bf16 weight matrix is ever materialized."""
     def __init__(self, codes, scales, block, bias=None):
-        self.codes = codes            # int8 tensor [out, in]
-        self.scales = scales          # list of floats, one per `block` chunk of flattened weight
+        super().__init__()
+        self.register_buffer("codes", codes.to(torch.int8))       # [out, in] int8
+        self.register_buffer("scales", torch.tensor(scales, dtype=torch.float32))
         self.block = block
-        self.bias = bias
-        self.out_f, self.in_f = codes.shape
+        if bias is not None:
+            self.register_buffer("bias", bias.to(torch.float32))
+        else:
+            self.bias = None
 
-    def weight(self):
+    def forward(self, x):
         import torch
-        w = self.codes.to(torch.float32).reshape(-1)
-        sc = torch.tensor(self.scales, dtype=torch.float32)
-        w = w.view(-1, self.block) * sc.unsqueeze(1)
-        return w.reshape(self.out_f, self.in_f)
-
-    def __call__(self, x):
-        # true weight-only int4 path: codes stay int8 on device; per 64-col block we
-        # scale the int8 codes and accumulate the matmul in fp32. No full bf16 weight
-        # matrix is ever materialized.
-        import torch
-        if getattr(self, "_dev", None) != x.device:
-            self._codes_dev = self.codes.to(x.device)         # int8 codes stay int8 on GPU
-            self._scales_dev = torch.tensor(self.scales, dtype=torch.float32, device=x.device)
-            self._dev = x.device
-        codes = self._codes_dev
-        sc = self._scales_dev
-        y = torch.zeros(x.shape[0], self.out_f, dtype=torch.float32, device=x.device)
-        for b0 in range(0, self.in_f, self.block):
-            b1 = min(b0 + self.block, self.in_f)
+        codes = self.codes                                    # int8 [out, in]
+        sc = self.scales
+        y = torch.zeros(x.shape[0], codes.shape[0], dtype=torch.float32, device=x.device)
+        for b0 in range(0, codes.shape[1], self.block):
+            b1 = min(b0 + self.block, codes.shape[1])
             w = codes[:, b0:b1].to(torch.float32) * sc[b0 // self.block]   # dequant this block only
             y += x[:, b0:b1].to(torch.float32) @ w.t()
         if self.bias is not None:
-            y = y + self.bias.to(torch.float32).to(x.device)
+            y = y + self.bias.to(x.device)
         return y.to(x.dtype)
-
-
-class _WrapLinear:
-    """Keeps the int8 codes; dequantizes per forward inside q.__call__."""
-    def __init__(self, q):
-        self.q = q
-
-    def __call__(self, x):
-        return self.q(x)
-
-    @property
-    def weight(self):
-        return self.q.weight()
-
-    @property
-    def bias(self):
-        return self.q.bias
 
 
 def load_i4_native(repo: str):
     import torch
+    global nn
     import torch.nn as nn
     from transformers import AutoModelForCausalLM, AutoConfig
     from safetensors.torch import load_file
@@ -97,7 +74,7 @@ def load_i4_native(repo: str):
             parts = name.split(".")
             for p in parts[:-1]:
                 parent = getattr(parent, p)
-            setattr(parent, parts[-1], _WrapLinear(q))
+            setattr(parent, parts[-1], q)
             replaced += 1
     # every coded tensor (incl. embeddings/norms) is dequantized into the float model;
     # linears keep their codes in the QuantLinear
