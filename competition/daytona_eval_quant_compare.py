@@ -25,7 +25,7 @@ class QuantLinear(nn.Module):
     they move with .to(device) but are never cast to bf16). Forward is a true
     weight-only int4 path: per 64-col block, scale the int8 codes and accumulate the
     matmul in fp32. No full bf16 weight matrix is ever materialized."""
-    def __init__(self, codes, scales, block, bias=None):
+    def __init__(self, codes, scales, block, bias=sd0.get(name + ".bias")):
         super().__init__()
         self.register_buffer("codes", codes.to(torch.int8))       # [out, in] int8
         self.register_buffer("scales", torch.tensor(scales, dtype=torch.float32))
@@ -63,6 +63,7 @@ def load_i4_native(repo: str):
     block = meta["block"]
     scales = meta["scales"]
     model = AutoModelForCausalLM.from_config(cfg, torch_dtype=torch.float32)
+    sd0 = model.state_dict()   # pre-wrap references, for bias lookup
     replaced = 0
     linear_names = set()
     for name, mod in list(model.named_modules()):
