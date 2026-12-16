@@ -333,7 +333,12 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
         # per-tensor payload coverage: name -> {offset: payload}
         cover: dict[str, dict[int, dict]] = {}
         if use_raw:
+            # only payloads that actually decode to a full CHUNK (the ones written to
+            # the float model) may contribute raw codes
             for bid, (name, off, pl) in decoded.items():
+                q_all = [q for b in pl.get("blocks", []) for q in b.get("q", [])]
+                if len(q_all) != CHUNK:
+                    continue
                 cover.setdefault(name, {})[off] = pl
         codes: dict = {}
         meta: dict = {}
