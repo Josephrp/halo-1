@@ -15,9 +15,9 @@ name = "model.layers.0.self_attn.q_proj"
 mod = m
 for p in name.split("."): mod = getattr(mod, p)
 w_eff = mod.weight()
-w_ref = dq[name + ".weight"].to(torch.float32)
+w_ref = dq[name + ".weight"].to(torch.float32).cuda()
 print("q_proj eff-vs-dq rel err:", float(torch.linalg.norm(w_eff - w_ref) / torch.linalg.norm(w_ref)))
-emb = dq["model.embed_tokens.weight"].to(torch.float32)
+emb = dq["model.embed_tokens.weight"].to(torch.float32).cuda()
 print("embed rel err:", float(torch.linalg.norm(m.get_input_embeddings().weight.to(torch.float32) - emb) / torch.linalg.norm(emb)))
 ids = tok("The quick brown fox jumps over the lazy dog. " * 20, return_tensors="pt").input_ids.cuda()
 with torch.no_grad():
