@@ -256,6 +256,7 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
         log.info("merged W adapter %s", w_adapter)
     sd = model.state_dict()
     n_written = 0
+    used: dict[str, dict[int, dict]] = {}
     for bid, (name, off, pl) in decoded.items():
         if name not in sd:
             continue
@@ -264,6 +265,7 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
         scales = [b.get("scale", 1.0) for b in pl.get("blocks", [])]
         if len(q_all) != CHUNK:
             continue
+        used.setdefault(name, {})[off] = pl
         vals = []
         bi = 0
         for s in scales:
@@ -331,15 +333,9 @@ def matfull(base: str, repo: str, prefix: str, nshards: int, w_adapter: str, out
         use_raw = (bits == BITS)
         qblock = BLOCK if use_raw else 256
         # per-tensor payload coverage: name -> {offset: payload}
-        cover: dict[str, dict[int, dict]] = {}
-        if use_raw:
-            # only payloads that actually decode to a full CHUNK (the ones written to
-            # the float model) may contribute raw codes
-            for bid, (name, off, pl) in decoded.items():
-                q_all = [q for b in pl.get("blocks", []) for q in b.get("q", [])]
-                if len(q_all) != CHUNK:
-                    continue
-                cover.setdefault(name, {})[off] = pl
+        # raw codes only from payloads that were actually written to the float
+        # model (same checks as the write loop), so -dq == the bf16 materialization
+        cover: dict[str, dict[int, dict]] = used if use_raw else {}
         codes: dict = {}
         meta: dict = {}
         n_raw = 0
