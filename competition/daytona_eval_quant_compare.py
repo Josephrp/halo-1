@@ -141,7 +141,7 @@ def gguf_eval(repo: str, fname: str, n: int):
     from datasets import load_dataset
     api, hf_hub_download, _, _ = _hf()
     p = hf_hub_download(repo, fname, repo_type="model")
-    llm = Llama(model_path=p, n_ctx=2048, verbose=False)
+    llm = Llama(model_path=p, n_ctx=2048, verbose=False, logits_all=True)
     # chunked ppl on the same holdout text via logprobs
     toks = llm.tokenize(HOLDOUT.encode())
     total_lp, total_n = 0.0, 0
