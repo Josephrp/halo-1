@@ -39,14 +39,15 @@ class QuantLinear(nn.Module):
         import torch
         codes = self.codes                                    # int8 [out, in]
         sc = self.scales
-        y = torch.zeros(x.shape[0], codes.shape[0], dtype=torch.float32, device=x.device)
+        xf = x.to(torch.float32).reshape(-1, x.shape[-1])     # [N, in]
+        y = torch.zeros(xf.shape[0], codes.shape[0], dtype=torch.float32, device=x.device)
         for b0 in range(0, codes.shape[1], self.block):
             b1 = min(b0 + self.block, codes.shape[1])
             w = codes[:, b0:b1].to(torch.float32) * sc[b0 // self.block]   # dequant this block only
-            y += x[:, b0:b1].to(torch.float32) @ w.t()
+            y += xf[:, b0:b1] @ w.t()
         if self.bias is not None:
             y = y + self.bias.to(x.device)
-        return y.to(x.dtype)
+        return y.to(x.dtype).reshape(*x.shape[:-1], codes.shape[0])
 
 
 def load_i4_native(repo: str):
