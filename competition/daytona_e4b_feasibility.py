@@ -27,14 +27,18 @@ BASE = "google/gemma-4-E4B"
 def phase_a() -> dict:
     from competition.daytona_fullgen import enumerate_blocks
     blocks = enumerate_blocks(BASE)
+    lm = [b for b in blocks if "language_model" in b["name"]]
     dense = [b for b in blocks if b["kind"] == "dense"]
     mx = [b for b in blocks if b["kind"] == "mxfp4"]
     names = sorted({b["name"] for b in blocks})
+    lm_names = sorted({b["name"] for b in lm})
     return {
         "n_blocks": len(blocks), "n_dense_blocks": len(dense), "n_mxfp4_blocks": len(mx),
         "n_matrices": len(names),
+        "n_lm_blocks": len(lm), "n_lm_matrices": len(lm_names),
         "sample_matrices": names[:8],
-        "shards_at_192": -(-len(blocks) // 192) if blocks else 0,
+        "sample_lm_matrices": [n for n in lm_names if "self_attn" in n or "mlp" in n][:6],
+        "lm_shards_at_192": -(-len(lm) // 192) if lm else 0,
     }
 
 
@@ -49,8 +53,8 @@ def phase_b() -> dict:
 
     snap = snapshot_download(BASE, token=os.environ.get("HF_TOKEN") or None)
     blocks = enumerate_blocks(BASE)
-    dense = [b for b in blocks if b["kind"] == "dense"][:2]
-    mx = [b for b in blocks if b["kind"] == "mxfp4"][:1]
+    dense = [b for b in blocks if b["kind"] == "dense" and "language_model" in b["name"]][:2]
+    mx = [b for b in blocks if b["kind"] == "mxfp4" and "language_model" in b["name"]][:1]
     out = []
     for b in dense + mx:
         with safe_open(b["file"], framework="pt") as sf:
@@ -95,8 +99,9 @@ def phase_c(task: str, max_rows: int = 512, maxlen: int = 2048) -> dict:
     msg_path = Path(f"/tmp/e4b_{task}.jsonl")
     # cap rows
     rows = [l for l in src.open(encoding="utf-8").read().splitlines() if l.strip()][:max_rows]
-    Path(msg_path).write_text("\n".join(rows) + "\n", encoding="utf-8")
-    n = to_messages(Path(msg_path), msg_path)
+    raw_path = Path(f"/tmp/e4b_{task}_raw.jsonl")
+    raw_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    n = to_messages(raw_path, msg_path)
     lt = lora_targets(BASE)
     lora_tgt = ("'" + lt + "'") if isinstance(lt, str) else json.dumps(lt)
     steps = max(1, n // 16)
