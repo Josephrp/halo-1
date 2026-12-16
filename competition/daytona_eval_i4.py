@@ -37,6 +37,7 @@ def load_sd(repo: str):
 
 
 def rel_err(a, b):
+    import torch
     num = float(torch.linalg.norm((a - b).reshape(-1)))
     den = float(torch.linalg.norm(b.reshape(-1))) or 1.0
     return num / den
