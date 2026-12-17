@@ -25,6 +25,7 @@ def main() -> None:
     ap.add_argument("--model", default="")  # teacher model on the provider
     ap.add_argument("--proxy-tests", type=int, default=1)
     ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--wait-minutes", type=int, default=0, help="accepted for fleet waiter gating; unused")
     a = ap.parse_args()
 
     from competition import kernelgen_e4b, teacher_gen

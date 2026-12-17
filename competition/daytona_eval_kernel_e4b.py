@@ -18,6 +18,7 @@ def main() -> None:
     ap.add_argument("--num_examples", type=int, default=16)
     ap.add_argument("--num_samples", type=int, default=1)
     ap.add_argument("--max_tokens", type=int, default=1024)
+    ap.add_argument("--wait-minutes", type=int, default=0, help="accepted for fleet waiter gating; unused")
     a = ap.parse_args()
 
     from huggingface_hub import snapshot_download, HfApi

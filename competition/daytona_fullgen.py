@@ -417,6 +417,7 @@ def main():
     g.add_argument("--skip-embed", action="store_true")
     g.add_argument("--name-filter", default="", help="only blocks whose tensor name contains this substring (e.g. language_model)")
     g.add_argument("--host-base", default="", help="model that hosts the writer LoRA (default: --base)")
+    g.add_argument("--wait-minutes", type=int, default=0, help="accepted for fleet waiter gating; unused")
     m = sub.add_parser("matfull")
     m.add_argument("--base", required=True)
     m.add_argument("--repo", required=True)
@@ -427,6 +428,7 @@ def main():
     m.add_argument("--int4", action="store_true", help="shorthand for --bits 4")
     m.add_argument("--bits", type=int, default=0, help="also publish an intN fake-quantized artifact + dequantized eval copy")
     m.add_argument("--out", required=True)
+    m.add_argument("--wait-minutes", type=int, default=0, help="accepted for fleet waiter gating; unused")
     a = ap.parse_args()
     import time
     gen.t0 = time.time()
