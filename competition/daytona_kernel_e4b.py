@@ -52,8 +52,15 @@ def main() -> None:
             case_dir = probs / row["case"]
             family = row["case"].rsplit("_", 1)[0]
             for _ in range(a.samples):
-                res = chat(a.provider, model, [{"role": "user", "content": row["prompt"]}],
-                           max_tokens=a.max_tokens, temperature=0.8)
+                try:
+                    res = chat(a.provider, model, [{"role": "user", "content": row["prompt"]}],
+                               max_tokens=a.max_tokens, temperature=0.8)
+                except Exception as e:
+                    alt = "nebius" if a.provider == "openrouter" else "openrouter"
+                    log.info("provider %s failed (%s); falling back to %s", a.provider, str(e)[:80], alt)
+                    a.provider = alt
+                    res = chat(a.provider, model, [{"role": "user", "content": row["prompt"]}],
+                               max_tokens=a.max_tokens, temperature=0.8)
                 source = extract_kernel_source(res.text)
                 if "def custom_kernel" not in source:
                     continue
