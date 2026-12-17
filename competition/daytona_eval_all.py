@@ -63,7 +63,7 @@ def load_base(base: str, adapter: str | None):
     if adapter:
         from huggingface_hub import HfApi
         files = HfApi().list_repo_files(adapter, repo_type="model")
-        if "adapter_config.json" in files:
+        if any(f.endswith("adapter_config.json") for f in files):  # root or checkpoint-N/ subfolder
             from peft import PeftModel
             m = PeftModel.from_pretrained(m, adapter)
         else:
