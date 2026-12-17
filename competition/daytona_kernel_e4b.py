@@ -31,7 +31,10 @@ def main() -> None:
     from competition import kernelgen_e4b, teacher_gen
     from competition.api_providers import chat
     from halo.environments.sandbox.factory import build_sandbox
-    from halo.environments.tasks.coding.kernels import extract_kernel_source
+    try:
+        from halo.environments.tasks.coding.kernels import extract_kernel_source
+    except ImportError:  # stock image: use the bundled copy
+        from competition.kernel_env_bundle import extract_kernel_source
     from huggingface_hub import HfApi, hf_hub_download
 
     probs = Path("/tmp/e4b_probs")

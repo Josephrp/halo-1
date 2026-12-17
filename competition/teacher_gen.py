@@ -26,7 +26,11 @@ import yaml
 
 from competition.api_providers import chat
 from halo.environments.sandbox.factory import build_sandbox
-from halo.environments.tasks.coding.kernels import extract_kernel_source, run_kernel_verifier
+
+try:
+    from halo.environments.tasks.coding.kernels import extract_kernel_source, run_kernel_verifier
+except ImportError:  # stock image: use the bundled copy shipped next to this file
+    from competition.kernel_env_bundle import extract_kernel_source, run_kernel_verifier
 
 
 def verified_sft_rows(teacher_rows: list[dict[str, Any]]) -> list[dict[str, str]]:
