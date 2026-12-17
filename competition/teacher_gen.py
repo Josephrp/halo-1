@@ -73,12 +73,24 @@ def _grade(sandbox, case_dir: Path, source: str, proxy_tests: int) -> tuple[dict
     proxy_yml = dict(task_yml, tests=task_yml["tests"][:proxy_tests], benchmarks=task_yml["benchmarks"][:1])
     task_py = (case_dir / "task.py").read_text(encoding="utf-8")
     reference_src = (case_dir / "reference.py").read_text(encoding="utf-8")
-    verdict, full_seconds = run_kernel_verifier(
-        sandbox, submission=source, task_py=task_py, task_yml=yaml.safe_dump(task_yml),
-        reference_src=reference_src, timeout=120.0)
-    proxy_verdict, proxy_seconds = run_kernel_verifier(
-        sandbox, submission=source, task_py=task_py, task_yml=yaml.safe_dump(proxy_yml),
-        reference_src=reference_src, timeout=120.0)
+    try:
+        verdict, full_seconds = run_kernel_verifier(
+            sandbox, submission=source, task_py=task_py, task_yml=yaml.safe_dump(task_yml),
+            reference_src=reference_src, timeout=120.0)
+        proxy_verdict, proxy_seconds = run_kernel_verifier(
+            sandbox, submission=source, task_py=task_py, task_yml=yaml.safe_dump(proxy_yml),
+            reference_src=reference_src, timeout=120.0)
+    except TypeError:
+        # bundled verifier (stock image): files-dict signature
+        files = {
+            "reference.py": reference_src,
+            "task.py": task_py,
+            "task.yml": yaml.safe_dump(task_yml),
+            "task_proxy.yml": yaml.safe_dump(proxy_yml),
+            "submission.py": source,
+        }
+        verdict, full_seconds = run_kernel_verifier(sandbox, files, "task.yml", 120.0)
+        proxy_verdict, proxy_seconds = run_kernel_verifier(sandbox, files, "task_proxy.yml", 120.0)
     return verdict, full_seconds, proxy_verdict, proxy_seconds
 
 
