@@ -57,7 +57,9 @@ def main() -> None:
                                max_tokens=a.max_tokens, temperature=0.8)
                 except Exception as e:
                     alt = "nebius" if a.provider == "openrouter" else "openrouter"
-                    log.info("provider %s failed (%s); falling back to %s", a.provider, str(e)[:80], alt)
+                    model = ("Qwen/Qwen3-30B-A3B-Instruct-2507" if alt == "nebius"
+                             else "Qwen/Qwen3-4B-Instruct-2507")
+                    log.info("provider %s failed (%s); falling back to %s/%s", a.provider, str(e)[:80], alt, model)
                     a.provider = alt
                     res = chat(a.provider, model, [{"role": "user", "content": row["prompt"]}],
                                max_tokens=a.max_tokens, temperature=0.8)
