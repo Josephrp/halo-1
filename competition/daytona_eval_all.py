@@ -63,9 +63,17 @@ def load_base(base: str, adapter: str | None):
     if adapter:
         from huggingface_hub import HfApi
         files = HfApi().list_repo_files(adapter, repo_type="model")
-        if any(f.endswith("adapter_config.json") for f in files):  # root or checkpoint-N/ subfolder
+        if "adapter_config.json" in files:
             from peft import PeftModel
             m = PeftModel.from_pretrained(m, adapter)
+        elif any(f.endswith("adapter_config.json") for f in files):
+            # adapter only in checkpoint-N/ subfolders: load the latest one explicitly
+            import re
+            subs = sorted({f.split("/")[0] for f in files if f.endswith("adapter_config.json")
+                           and f.split("/")[0].startswith("checkpoint-")},
+                          key=lambda s: int(s.split("-")[1]))
+            from peft import PeftModel
+            m = PeftModel.from_pretrained(m, adapter, subfolder=subs[-1])
         else:
             # some arms upload a full merged model, not a PEFT adapter
             m = AutoModelForCausalLM.from_pretrained(adapter, **kw)
