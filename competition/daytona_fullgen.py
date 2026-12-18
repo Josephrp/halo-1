@@ -134,6 +134,18 @@ def gen(base: str, adapter_repo: str, shard: int, nshards: int, batch: int, repo
         todo = todo[:max_blocks]
 
     chunks = _load_chunks(todo) if prompt_mode in ("values", "hex", "short", "stats") else {}
+    # chunks are in RAM now; free the target checkpoint's snapshot to avoid filling the pod disk
+    # (host writer model + target snapshot together OOM the disk on small-root pods)
+    try:
+        import shutil
+        from huggingface_hub import try_to_load_from_cache
+        snap_root = os.environ.get("HF_HUB_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub")
+        for d in Path(snap_root).glob("models--*"):
+            if base.replace("/", "--") in d.name:
+                shutil.rmtree(d, ignore_errors=True)
+                log.info("freed snapshot cache %s", d.name)
+    except Exception as e:
+        log.info("cache cleanup skipped: %s", e)
     host = host_base or base  # the writer LoRA is hosted on host_base (e.g. Qwen3-4B), not the target checkpoint
     tok = AutoTokenizer.from_pretrained(host)
     if tok.pad_token_id is None:
